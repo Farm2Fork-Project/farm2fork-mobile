@@ -1,3 +1,4 @@
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/network/network_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farm2fork_mobile/features/notifications/push_controller.dart';
@@ -50,6 +51,7 @@ class AuthController extends AsyncNotifier<AuthState> {
   Future<FirebaseSignInOutcome> signInWithGoogle() {
     return _runFirebaseSignIn(
       () => ref.read(authRepositoryProvider).signInWithGoogle(),
+      method: 'google',
     );
   }
 
@@ -62,6 +64,7 @@ class AuthController extends AsyncNotifier<AuthState> {
       () => ref
           .read(authRepositoryProvider)
           .signInWithEmail(email: email, password: password),
+      method: 'email',
     );
   }
 
@@ -70,6 +73,7 @@ class AuthController extends AsyncNotifier<AuthState> {
   Future<FirebaseSignInOutcome> refreshVerifiedEmailSession() {
     return _runFirebaseSignIn(
       () => ref.read(authRepositoryProvider).refreshVerifiedEmailSession(),
+      method: 'email_verify',
     );
   }
 
@@ -77,8 +81,11 @@ class AuthController extends AsyncNotifier<AuthState> {
     return ref.read(authRepositoryProvider).resendEmailVerification();
   }
 
-  Future<void> sendPasswordReset({required String email}) {
-    return ref.read(authRepositoryProvider).sendPasswordReset(email: email);
+  Future<void> sendPasswordReset({required String email}) async {
+    await ref.read(authRepositoryProvider).sendPasswordReset(email: email);
+    ref
+        .read(analyticsServiceProvider)
+        .logEvent('password_reset_requested', surface: 'auth');
   }
 
   /// Complete first-time onboarding, then authenticate.
@@ -88,6 +95,13 @@ class AuthController extends AsyncNotifier<AuthState> {
       final user = await ref
           .read(authRepositoryProvider)
           .completeOnboarding(request);
+      ref.read(analyticsServiceProvider).logSignUp(
+        role: AuthUser.roleToBackend(user.role),
+        method: switch (request.credential) {
+          GoogleOnboardingCredential() => 'google',
+          EmailPasswordOnboardingCredential() => 'email',
+        },
+      );
       return AuthState(status: AuthStatus.authenticated, user: user);
     });
   }
@@ -101,11 +115,27 @@ class AuthController extends AsyncNotifier<AuthState> {
   }
 
   Future<FirebaseSignInOutcome> _runFirebaseSignIn(
-    Future<FirebaseSignInOutcome> Function() action,
-  ) async {
+    Future<FirebaseSignInOutcome> Function() action, {
+    required String method,
+  }) async {
     state = const AsyncLoading();
     try {
       final outcome = await action();
+      final analytics = ref.read(analyticsServiceProvider);
+      if (outcome is FirebaseSignedIn) {
+        if (method == 'email_verify') {
+          analytics.logEvent(
+            'email_verification_completed',
+            surface: 'auth',
+            parameters: {'signup_role': AuthUser.roleToBackend(outcome.user.role)},
+          );
+        } else {
+          analytics.logLogin(method: method);
+        }
+      } else if (method == 'email_verify' &&
+          outcome is FirebaseOnboardingRequired) {
+        analytics.logEvent('email_verification_completed', surface: 'auth');
+      }
       // A verification/onboarding requirement keeps the user in the guest
       // shell; the screen routes from the returned outcome.
       state = AsyncData(
@@ -115,6 +145,11 @@ class AuthController extends AsyncNotifier<AuthState> {
       );
       return outcome;
     } catch (error, stackTrace) {
+      ref.read(analyticsServiceProvider).logEvent(
+        'auth_error',
+        surface: 'auth',
+        parameters: {'auth_action': method},
+      );
       state = AsyncError(error, stackTrace);
       rethrow;
     }
@@ -133,6 +168,7 @@ class AuthController extends AsyncNotifier<AuthState> {
 
   Future<void> signOut() async {
     final userId = state.value?.user?.id;
+    ref.read(analyticsServiceProvider).logEvent('logout');
     if (userId != null) {
       await ref.read(pushLogoutCleanupProvider)(userId);
     }

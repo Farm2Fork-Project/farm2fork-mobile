@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:farm2fork_mobile/core/ads/ad_config.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 
@@ -111,17 +112,17 @@ typedef _LoadListener = ({
 });
 
 /// Loads one ad, takes no space until it arrives, and disposes it afterwards.
-class _AdLoader extends StatefulWidget {
+class _AdLoader extends ConsumerStatefulWidget {
   const _AdLoader({required this.create, required this.builder});
 
   final AdWithView Function(_LoadListener listener) create;
   final Widget Function(AdWithView ad) builder;
 
   @override
-  State<_AdLoader> createState() => _AdLoaderState();
+  ConsumerState<_AdLoader> createState() => _AdLoaderState();
 }
 
-class _AdLoaderState extends State<_AdLoader>
+class _AdLoaderState extends ConsumerState<_AdLoader>
     with AutomaticKeepAliveClientMixin {
   static const _retryDelay = Duration(minutes: 1);
 
@@ -143,10 +144,20 @@ class _AdLoaderState extends State<_AdLoader>
     await _sdkReady;
     if (!mounted) return;
     final ad = widget.create((
-      onLoaded: (_) {
+      onLoaded: (loadedAd) {
+        ref.read(analyticsServiceProvider).logEvent(
+          'ad_slot_loaded',
+          parameters: {
+            'ad_format': loadedAd is BannerAd ? 'banner' : 'native',
+          },
+        );
         if (mounted) setState(() => _loaded = true);
       },
       onFailed: (ad, error) {
+        ref.read(analyticsServiceProvider).logEvent(
+          'ad_slot_failed',
+          parameters: {'error_code': error.code},
+        );
         debugPrint('Ad failed to load: ${error.code} ${error.message}');
         ad.dispose();
         if (!mounted) return;

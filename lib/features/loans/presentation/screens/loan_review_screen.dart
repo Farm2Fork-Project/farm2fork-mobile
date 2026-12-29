@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -49,9 +50,14 @@ class _LoanReviewScreenState extends ConsumerState<LoanReviewScreen> {
       builder: (_) => const _RejectDialog(),
     );
     if (reason == null) return;
-    await _run(
-      (repo) => repo.decide(widget.loanId, approve: false, note: reason),
-    );
+    await _run((repo) async {
+      await repo.decide(widget.loanId, approve: false, note: reason);
+      ref.read(analyticsServiceProvider).logEvent(
+        'loan_decision_recorded',
+        surface: 'financial_partner',
+        parameters: {'loan_id': widget.loanId, 'decision': 'rejected'},
+      );
+    });
   }
 
   @override
@@ -180,9 +186,17 @@ class _LoanReviewScreenState extends ConsumerState<LoanReviewScreen> {
                   child: RepaymentScheduleView(
                     loan: loan,
                     onMarkPaid: loan.status == LoanStatus.approved && !_busy
-                        ? (i) => _run(
-                            (repo) => repo.markInstalmentPaid(loan.id, i.index),
-                          )
+                        ? (i) => _run((repo) async {
+                            await repo.markInstalmentPaid(loan.id, i.index);
+                            ref.read(analyticsServiceProvider).logEvent(
+                              'loan_instalment_marked_paid',
+                              surface: 'financial_partner',
+                              parameters: {
+                                'loan_id': loan.id,
+                                'instalment_index': i.index,
+                              },
+                            );
+                          })
                         : null,
                   ),
                 ),
@@ -195,7 +209,14 @@ class _LoanReviewScreenState extends ConsumerState<LoanReviewScreen> {
                   isLoading: _busy,
                   onPressed: _busy
                       ? null
-                      : () => _run((repo) => repo.startReview(loan.id)),
+                      : () => _run((repo) async {
+                          await repo.startReview(loan.id);
+                          ref.read(analyticsServiceProvider).logEvent(
+                            'loan_review_started',
+                            surface: 'financial_partner',
+                            parameters: {'loan_id': loan.id},
+                          );
+                        }),
                 ),
               if (loan.status == LoanStatus.underReview)
                 Row(
@@ -214,9 +235,17 @@ class _LoanReviewScreenState extends ConsumerState<LoanReviewScreen> {
                         isLoading: _busy,
                         onPressed: _busy
                             ? null
-                            : () => _run(
-                                (repo) => repo.decide(loan.id, approve: true),
-                              ),
+                            : () => _run((repo) async {
+                                await repo.decide(loan.id, approve: true);
+                                ref.read(analyticsServiceProvider).logEvent(
+                                  'loan_decision_recorded',
+                                  surface: 'financial_partner',
+                                  parameters: {
+                                    'loan_id': loan.id,
+                                    'decision': 'approved',
+                                  },
+                                );
+                              }),
                       ),
                     ),
                   ],

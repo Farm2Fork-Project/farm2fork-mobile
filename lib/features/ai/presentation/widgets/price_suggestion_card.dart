@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -65,6 +66,12 @@ class _PriceSuggestionCardState extends ConsumerState<PriceSuggestionCard> {
       _error = null;
       _suggestion = null;
     });
+    final analytics = ref.read(analyticsServiceProvider);
+    analytics.logEvent(
+      'ai_price_suggestion_requested',
+      surface: 'farmer',
+      parameters: {'crop_type': widget.category.name},
+    );
     try {
       final suggestion = await ref
           .read(aiRepositoryProvider)
@@ -74,6 +81,15 @@ class _PriceSuggestionCardState extends ConsumerState<PriceSuggestionCard> {
             unit: widget.unit,
             grade: widget.grade,
           );
+      analytics.logEvent(
+        'ai_price_suggestion_completed',
+        surface: 'farmer',
+        parameters: {
+          'crop_type': widget.category.name,
+          'min_price': suggestion.minPrice,
+          'max_price': suggestion.maxPrice,
+        },
+      );
       if (mounted && request == _request) {
         setState(() => _suggestion = suggestion);
       }
@@ -156,7 +172,18 @@ class _PriceSuggestionCardState extends ConsumerState<PriceSuggestionCard> {
                 formatCurrencyAmount(suggestion.midpoint, locale),
               ),
               variant: AppButtonVariant.quiet,
-              onPressed: () => widget.onApply(suggestion.midpoint),
+              onPressed: () {
+                ref.read(analyticsServiceProvider).logEvent(
+                  'ai_price_suggestion_applied',
+                  surface: 'farmer',
+                  parameters: {
+                    'crop_type': widget.category.name,
+                    'price': suggestion.midpoint,
+                    'currency': suggestion.currency,
+                  },
+                );
+                widget.onApply(suggestion.midpoint);
+              },
             ),
           ],
         ],

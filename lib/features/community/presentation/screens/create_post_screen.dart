@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -74,6 +75,13 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
               tags: _parsedTags,
               kind: _kind,
             );
+      ref.read(analyticsServiceProvider).logEvent(
+        editing == null ? 'community_post_created' : 'community_post_updated',
+        parameters: {
+          'post_kind': _kind.name,
+          'tag_count': _parsedTags.length,
+        },
+      );
       ref
         ..invalidate(communityFeedProvider)
         ..invalidate(trendingTagsProvider);

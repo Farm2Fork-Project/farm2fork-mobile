@@ -1,3 +1,4 @@
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/features/loans/data/loans.dart';
 import 'package:farm2fork_mobile/features/loans/presentation/screens/farmer_loans_screen.dart';
 import 'package:farm2fork_mobile/features/loans/presentation/screens/loan_review_screen.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
+import '../support/recording_analytics.dart';
 
 void main() {
   testWidgets('farmer applies within the limits; only one open application', (
@@ -77,6 +79,7 @@ void main() {
     tester,
   ) async {
     final repo = MockLoansRepository();
+    final analytics = RecordingAnalytics();
     final loan = await repo.apply(
       amount: 50000,
       purpose: 'Fertiliser',
@@ -87,7 +90,10 @@ void main() {
     await pumpScreen(
       tester,
       LoanReviewScreen(loanId: loan.id),
-      overrides: [loansRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        loansRepositoryProvider.overrideWithValue(repo),
+        analyticsServiceProvider.overrideWithValue(analytics),
+      ],
     );
 
     await tester.tap(find.text('Reject'));
@@ -95,6 +101,7 @@ void main() {
     await tester.tap(find.text('Reject').last);
     await tester.pumpAndSettle();
     expect((await repo.byId(loan.id)).status, LoanStatus.underReview);
+    expect(analytics.names, isEmpty);
 
     await tester.enterText(find.byType(TextField).last, 'No sales history yet');
     await tester.tap(find.text('Reject').last);
@@ -102,5 +109,9 @@ void main() {
     final decided = await repo.byId(loan.id);
     expect(decided.status, LoanStatus.rejected);
     expect(decided.reviewNote, 'No sales history yet');
+    expect(analytics.paramsOf('loan_decision_recorded'), {
+      'loan_id': loan.id,
+      'decision': 'rejected',
+    });
   });
 }

@@ -1,4 +1,7 @@
 import 'navigation/order_auth_recovery.dart';
+import 'navigation/product_slug.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_route_observer.dart';
 import 'package:farm2fork_mobile/features/traceability/presentation/screens/order_trace_screen.dart';
 import 'package:farm2fork_mobile/features/orders/presentation/screens/order_detail_screen.dart';
 import 'package:farm2fork_mobile/features/shipments/presentation/screens/earnings_screen.dart';
@@ -78,11 +81,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     });
   }, fireImmediately: true);
   final orderRecovery = OrderAuthRecovery();
+  final analytics = ref.read(analyticsServiceProvider);
+  String? lastDeepLink;
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppNavConfig.guestHomeRoute,
     refreshListenable: ref.watch(_routerRefreshProvider),
+    observers: [AnalyticsRouteObserver(analytics)],
     redirect: (context, state) {
+      if ((state.uri.scheme == 'https' ||
+              state.uri.scheme == 'farm2fork' ||
+              state.uri.queryParameters.containsKey('utm_source')) &&
+          lastDeepLink != state.uri.toString()) {
+        lastDeepLink = state.uri.toString();
+        analytics.logDeepLinkOpen(uri: state.uri);
+      }
       final authAsync = ref.read(authControllerProvider);
       final authState = authAsync.asData?.value;
       final status = authState?.status ?? AuthStatus.guest;
@@ -131,7 +144,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       if (state.matchedLocation.startsWith('/orders/')) {
         return Uri(
           path: '/auth/login',
-          queryParameters: {'next': state.uri.toString()},
+          queryParameters: {'next': state.uri.path},
         ).toString();
       }
       if (!AppNavConfig.isPublicRoute(state.matchedLocation)) {
@@ -166,6 +179,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final id = state.pathParameters['id']!;
+          return ProductDetailScreen(productId: id);
+        },
+      ),
+      GoRoute(
+        path: '/product/:slug',
+        parentNavigatorKey: _rootNavigatorKey,
+        redirect: (_, state) {
+          final id = parseProductIdFromSlug(state.pathParameters['slug'] ?? '');
+          return id == null ? AppNavConfig.guestHomeRoute : null;
+        },
+        builder: (context, state) {
+          final id = parseProductIdFromSlug(state.pathParameters['slug'] ?? '')!;
           return ProductDetailScreen(productId: id);
         },
       ),
@@ -461,6 +486,17 @@ Widget _buildTabView(
 }) {
   return PersistentTabView.router(
     navigationShell: navigationShell,
+    onTabChanged: (index) {
+      if (index < 0 || index >= navItems.length) return;
+      final item = navItems[index];
+      ProviderScope.containerOf(context, listen: false)
+          .read(analyticsServiceProvider)
+          .logScreenView(
+            screenName: item.route,
+            screenClass: 'TabShell',
+            routePath: item.route,
+          );
+    },
     tabs: [
       for (final item in navItems)
         PersistentRouterTabConfig(

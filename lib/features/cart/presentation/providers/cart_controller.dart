@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/locale_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farm2fork_mobile/features/cart/data/models/cart_pricing_config.dart';
@@ -106,10 +108,37 @@ class CartController extends Notifier<List<CartItem>> {
             state[i],
       ]);
     }
+    ref.read(analyticsServiceProvider).logAddToCart(
+      value: product.price * quantity,
+      item: AnalyticsEventItem(
+        itemId: product.id,
+        itemName: product.name,
+        itemCategory: product.category.name,
+        itemVariant: 'grade_${product.qualityGrade.name}',
+        itemBrand: product.farmer.farmName,
+        price: product.price,
+        quantity: quantity,
+      ),
+    );
   }
 
   /// Removes the item for [productId] entirely.
   void removeItem(String productId) {
+    final removed = state.where((i) => i.product.id == productId).firstOrNull;
+    if (removed != null) {
+      ref.read(analyticsServiceProvider).logRemoveFromCart(
+        value: removed.product.price * removed.quantity,
+        item: AnalyticsEventItem(
+          itemId: removed.product.id,
+          itemName: removed.product.name,
+          itemCategory: removed.product.category.name,
+          itemVariant: 'grade_${removed.product.qualityGrade.name}',
+          itemBrand: removed.product.farmer.farmName,
+          price: removed.product.price,
+          quantity: removed.quantity,
+        ),
+      );
+    }
     _setCart(state.where((i) => i.product.id != productId).toList());
   }
 

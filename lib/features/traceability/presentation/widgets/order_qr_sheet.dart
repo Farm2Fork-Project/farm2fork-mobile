@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import '../../data/services/order_trace_service.dart';
@@ -112,6 +113,11 @@ class OrderQrSheet extends ConsumerWidget {
                           await Clipboard.setData(
                             ClipboardData(text: value.url),
                           );
+                          ref.read(analyticsServiceProvider).logShare(
+                            contentType: 'order_qr',
+                            itemId: orderId,
+                            method: 'copy_link',
+                          );
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(l10n.orderQrCopied)),
@@ -144,6 +150,11 @@ class OrderQrSheet extends ConsumerWidget {
                                       : box.localToGlobal(Offset.zero) &
                                             box.size,
                                 ),
+                              );
+                              ref.read(analyticsServiceProvider).logShare(
+                                contentType: 'order_qr',
+                                itemId: orderId,
+                                method: 'native_share',
                               );
                             } catch (_) {
                               if (context.mounted) {
