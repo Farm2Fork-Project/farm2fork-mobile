@@ -7,6 +7,7 @@ List<String> validateReleaseConfig({
   required bool traceExplicit,
   required String useMocks,
   required String paymentSimulator,
+  String authEmulatorHost = '',
 }) {
   final errors = <String>[];
   bool https(Uri? uri) =>
@@ -37,6 +38,9 @@ List<String> validateReleaseConfig({
   if (useMocks != 'false') errors.add('USE_MOCKS must be false for release.');
   if (paymentSimulator != 'false') {
     errors.add('PAYMENT_SIMULATOR_ENABLED must be false for release.');
+  }
+  if (authEmulatorHost.isNotEmpty) {
+    errors.add('FIREBASE_AUTH_EMULATOR_HOST must be empty for release.');
   }
   return errors;
 }

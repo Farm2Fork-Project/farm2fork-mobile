@@ -3,6 +3,7 @@ import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import 'package:farm2fork_mobile/core/theme/app_typography.dart';
+import 'package:farm2fork_mobile/core/widgets/app_tab.dart';
 import 'package:farm2fork_mobile/core/widgets/app_card.dart';
 
 class FaqScreen extends StatefulWidget {
@@ -49,10 +50,26 @@ class _FaqScreenState extends State<FaqScreen>
           labelStyle: AppTextStyles.small.copyWith(fontWeight: FontWeight.bold),
           unselectedLabelStyle: AppTextStyles.small,
           tabs: [
-            Tab(text: context.l10n.faqCategoryGeneral),
-            Tab(text: context.l10n.faqCategoryMarketplace),
-            Tab(text: context.l10n.faqCategorySecurity),
-            Tab(text: context.l10n.faqCategoryTransport),
+            appTab(
+              context,
+              context.l10n.faqCategoryGeneral,
+              AppTextStyles.small,
+            ),
+            appTab(
+              context,
+              context.l10n.faqCategoryMarketplace,
+              AppTextStyles.small,
+            ),
+            appTab(
+              context,
+              context.l10n.faqCategorySecurity,
+              AppTextStyles.small,
+            ),
+            appTab(
+              context,
+              context.l10n.faqCategoryTransport,
+              AppTextStyles.small,
+            ),
           ],
         ),
       ),

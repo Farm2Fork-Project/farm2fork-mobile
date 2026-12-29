@@ -17,10 +17,12 @@ class ApiOrdersRepository implements OrdersRepository {
   Future<Order> createOrder({
     required List<OrderLine> items,
     required OrderAddress shippingAddress,
+    String? idempotencyKey,
   }) async {
     final json = await _api.createOrder(
       items: items,
       shippingAddress: _addressToDto(shippingAddress),
+      idempotencyKey: idempotencyKey,
     );
     return orderFromDto(json);
   }

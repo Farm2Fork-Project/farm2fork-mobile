@@ -22,6 +22,9 @@ abstract final class AppConfig {
         'PAYMENT_SIMULATOR_ENABLED',
         defaultValue: 'false',
       ),
+      authEmulatorHost: const String.fromEnvironment(
+        'FIREBASE_AUTH_EMULATOR_HOST',
+      ),
     );
     if (errors.isNotEmpty) {
       throw StateError('Invalid release configuration: ${errors.join(' ')}');

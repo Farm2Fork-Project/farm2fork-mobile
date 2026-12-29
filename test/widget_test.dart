@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:farm2fork_mobile/app/app.dart';
 import 'package:farm2fork_mobile/features/notifications/push/push_service.dart';
+import 'package:farm2fork_mobile/features/cart/data/models/cart_item.dart';
 import 'package:farm2fork_mobile/features/cart/data/models/cart_pricing_config.dart';
 import 'package:farm2fork_mobile/features/cart/presentation/providers/cart_controller.dart';
 import 'package:farm2fork_mobile/features/marketplace/data/models/farmer_summary.dart';
@@ -98,6 +99,17 @@ void main() {
       final items = container.read(cartControllerProvider);
       expect(items.length, 1);
       expect(items.first.quantity, 3);
+    });
+
+    test('a farm with no personal name is shown by its farm name', () {
+      final product = _makeProduct(id: 'p9', farmerId: 'f9', farmerName: '');
+      final item = CartItem(
+        product: product.copyWith(
+          farmer: product.farmer.copyWith(farmName: 'Green Acres'),
+        ),
+        quantity: 1,
+      );
+      expect(item.farmerName, 'Green Acres');
     });
 
     test('removeItem removes the correct product', () {

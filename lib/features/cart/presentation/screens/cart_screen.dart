@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:farm2fork_mobile/core/widgets/initial_circle.dart';
 import 'package:farm2fork_mobile/app/navigation/app_nav_config.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
@@ -124,17 +125,14 @@ class _FarmerGroupCard extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Row(
               children: [
-                CircleAvatar(
+                InitialCircle(
                   radius: 20,
-                  backgroundColor: AppColors.primaryGreenSoft,
-                  child: Text(
-                    group.farmerName.isNotEmpty
-                        ? group.farmerName[0].toUpperCase()
-                        : '?',
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.primaryGreen,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  initial: group.farmerName.isNotEmpty
+                      ? group.farmerName[0].toUpperCase()
+                      : '?',
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.primaryGreen,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -148,12 +146,13 @@ class _FarmerGroupCard extends ConsumerWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Text(
-                        group.farmName,
-                        style: AppTextStyles.small.copyWith(
-                          color: AppColors.textDark.withValues(alpha: 0.55),
+                      if (group.farmName != group.farmerName)
+                        Text(
+                          group.farmName,
+                          style: AppTextStyles.small.copyWith(
+                            color: AppColors.textDark.withValues(alpha: 0.55),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -395,10 +394,13 @@ class _PriceRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: style.copyWith(color: labelColor ?? AppColors.textDark),
+        Expanded(
+          child: Text(
+            label,
+            style: style.copyWith(color: labelColor ?? AppColors.textDark),
+          ),
         ),
+        const SizedBox(width: AppSpacing.sm),
         Text(
           context.l10n.currencyAmount(formatCurrencyAmount(amount, locale)),
           style: style.copyWith(color: amountColor ?? AppColors.textDark),
@@ -436,10 +438,13 @@ class _GrandTotalBanner extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            context.l10n.grandTotal,
-            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+          Expanded(
+            child: Text(
+              context.l10n.grandTotal,
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             context.l10n.currencyAmount(formatCurrencyAmount(total, locale)),
             style: AppTextStyles.h3.copyWith(color: AppColors.primaryGreenDark),
