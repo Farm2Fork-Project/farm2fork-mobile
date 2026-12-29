@@ -47,12 +47,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${traceLinkHost}" android:pathPrefix="/trace/" />
+                <data android:scheme="https" android:host="${traceLinkHost}" android:pathPrefix="/orders/" />
+                <data android:scheme="https" android:host="${traceLinkHost}" android:pathPrefix="/product/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="farm2fork" android:host="app" android:pathPrefix="/trace/" />
+                <data android:scheme="farm2fork" android:host="app" android:pathPrefix="/orders/" />
+                <data android:scheme="farm2fork" android:host="app" android:pathPrefix="/product/" />
             </intent-filter>
         </activity>
         <!-- Profile photo cropper (image_cropper / uCrop). -->

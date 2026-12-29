@@ -1,4 +1,5 @@
 import 'package:farm2fork_mobile/app/navigation/app_nav_config.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/features/cart/presentation/providers/cart_controller.dart';
 import 'package:farm2fork_mobile/features/cart/presentation/screens/checkout_screen.dart';
 import 'package:farm2fork_mobile/features/marketplace/data/models/farmer_summary.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
+import '../support/recording_analytics.dart';
 
 class _Orders implements OrdersRepository {
   OrderAddress? quotedFor;
@@ -54,10 +56,14 @@ void main() {
     tester,
   ) async {
     final orders = _Orders();
+    final analytics = RecordingAnalytics();
     await pumpScreen(
       tester,
       const CheckoutScreen(),
-      overrides: [ordersRepositoryProvider.overrideWithValue(orders)],
+      overrides: [
+        ordersRepositoryProvider.overrideWithValue(orders),
+        analyticsServiceProvider.overrideWithValue(analytics),
+      ],
     );
     final container = ProviderScope.containerOf(
       tester.element(find.byType(CheckoutScreen)),
@@ -90,6 +96,8 @@ void main() {
       findsOneWidget,
     );
 
+    expect(analytics.names, ['begin_checkout']);
+
     await tester.tap(find.text('Pin drop-off on map'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm this spot'));
@@ -101,5 +109,10 @@ void main() {
     expect(find.text('Rs 1,150'), findsOneWidget);
     // Grand total is the server's, including delivery.
     expect(find.text('Rs 1,780'), findsOneWidget);
+    expect(analytics.names, ['begin_checkout', 'add_shipping_info']);
+    expect(analytics.paramsOf('add_shipping_info'), {
+      'value': 1780.0,
+      'shipping': 1150.0,
+    });
   });
 }

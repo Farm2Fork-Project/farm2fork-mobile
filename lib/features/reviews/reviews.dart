@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/config/app_config.dart';
 import 'package:farm2fork_mobile/core/error/api_exception.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
@@ -361,6 +362,15 @@ class _RateSheetState extends ConsumerState<_RateSheet> {
             rating: _rating,
             comment: comment.isEmpty ? null : comment,
           );
+      ref.read(analyticsServiceProvider).logEvent(
+        'review_submitted',
+        surface: 'buyer',
+        parameters: {
+          'order_id': widget.orderId,
+          'rating': _rating,
+          'has_comment': comment.isNotEmpty,
+        },
+      );
       navigator.pop(true);
     } on Object {
       if (mounted) {

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/features/auth/presentation/providers/auth_controller.dart';
 import 'package:farm2fork_mobile/features/orders/data/models/order.dart';
 import 'package:farm2fork_mobile/features/orders/data/repositories/orders_repository_provider.dart';
@@ -45,6 +46,17 @@ class OrdersController extends AsyncNotifier<List<Order>> {
       final updated = await ref
           .read(ordersRepositoryProvider)
           .updateOrderStatus(orderId, status);
+      if (status == OrderStatus.cancelled) {
+        ref.read(analyticsServiceProvider).logEvent(
+          'order_cancelled',
+          surface: 'buyer',
+          parameters: {
+            'order_id': orderId,
+            'value': updated.grandTotal,
+            'currency': 'PKR',
+          },
+        );
+      }
       state = AsyncData([
         for (final order in previous.asData?.value ?? <Order>[])
           if (order.id == orderId) updated else order,

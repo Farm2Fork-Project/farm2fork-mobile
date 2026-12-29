@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/generated/app_localizations.dart';
 import 'package:farm2fork_mobile/app/router.dart';
 import 'package:farm2fork_mobile/core/localization/locale_controller.dart';
@@ -16,6 +17,7 @@ class Farm2ForkApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final localeAsync = ref.watch(localeControllerProvider);
     final router = ref.watch(goRouterProvider);
+    ref.watch(analyticsBindingProvider);
 
     return ScreenUtilInit(
       designSize: const Size(360, 690), // Base design size for responsiveness

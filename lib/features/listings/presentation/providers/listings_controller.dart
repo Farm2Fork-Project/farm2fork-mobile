@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/features/auth/presentation/providers/auth_controller.dart';
 import 'package:farm2fork_mobile/features/listings/data/models/new_listing.dart';
 import 'package:farm2fork_mobile/features/listings/data/repositories/listings_repository_provider.dart';
@@ -74,6 +75,19 @@ class ListingsController extends AsyncNotifier<List<Product>> {
       final product = productId == null
           ? await repository.createListing(farmerId, draft)
           : await repository.updateListing(productId, draft);
+      ref.read(analyticsServiceProvider).logEvent(
+        productId == null ? 'listing_created' : 'listing_updated',
+        surface: 'farmer',
+        parameters: {
+          'product_id': product.id,
+          'category': product.category.name,
+          'quality_grade': product.qualityGrade.name,
+          'unit': product.unit.name,
+          'price': product.price,
+          'currency': 'PKR',
+          'photo_count': product.images.length,
+        },
+      );
       final current = previous.asData?.value ?? [];
       state = AsyncData(
         productId == null
@@ -106,6 +120,14 @@ class ListingsController extends AsyncNotifier<List<Product>> {
       final updated = await ref
           .read(listingsRepositoryProvider)
           .updateListingStatus(productId, nextStatus);
+      ref.read(analyticsServiceProvider).logEvent(
+        'listing_status_toggled',
+        surface: 'farmer',
+        parameters: {
+          'product_id': productId,
+          'new_status': nextStatus.name,
+        },
+      );
       state = AsyncData([
         for (final product in previous.asData?.value ?? <Product>[])
           if (product.id == productId) updated else product,
@@ -125,6 +147,11 @@ class ListingsController extends AsyncNotifier<List<Product>> {
     final previous = state;
     try {
       await ref.read(listingsRepositoryProvider).deleteListing(productId);
+      ref.read(analyticsServiceProvider).logEvent(
+        'listing_deleted',
+        surface: 'farmer',
+        parameters: {'product_id': productId},
+      );
       state = AsyncData([
         for (final product in previous.asData?.value ?? <Product>[])
           if (product.id == productId)

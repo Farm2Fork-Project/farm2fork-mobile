@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../widgets/trace_camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -93,18 +94,51 @@ class _TraceScannerScreenState extends ConsumerState<TraceScannerScreen> {
     super.dispose();
   }
 
-  Future<void> _lookup(String productId) async {
+  Future<void> _lookup(String productId, {String source = 'direct_url'}) async {
     final version = ++_lookupVersion;
     setState(() => _state = const _Loading());
+    final analytics = ref.read(analyticsServiceProvider);
+    analytics.logEvent(
+      'trace_lookup_started',
+      surface: 'trace',
+      parameters: {
+        'target_type': 'product',
+        'lookup_source': source,
+        'target_id': productId,
+      },
+    );
     try {
       final trace = await ref
           .read(traceabilityRepositoryProvider)
           .fetchProductTrace(productId);
+      if (trace == null) {
+        analytics.logEvent(
+          'trace_lookup_failed',
+          surface: 'trace',
+          parameters: {'target_type': 'product', 'failure_reason': 'not_found'},
+        );
+      } else {
+        analytics.logEvent(
+          'trace_verified',
+          surface: 'trace',
+          parameters: {
+            'target_type': 'product',
+            'target_id': productId,
+            'origin_status': trace.origin.name,
+            'event_count': trace.events.length,
+          },
+        );
+      }
       if (!mounted || version != _lookupVersion) return;
       setState(
         () => _state = trace == null ? const _NotFound() : _Loaded(trace),
       );
     } catch (_) {
+      analytics.logEvent(
+        'trace_lookup_failed',
+        surface: 'trace',
+        parameters: {'target_type': 'product', 'failure_reason': 'error'},
+      );
       if (!mounted || version != _lookupVersion) return;
       setState(() => _state = _Failed(productId));
     }
@@ -112,19 +146,33 @@ class _TraceScannerScreenState extends ConsumerState<TraceScannerScreen> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    _accept(_inputController.text);
+    _accept(_inputController.text, source: 'manual');
   }
 
-  void _accept(String value) {
+  void _accept(String value, {String source = 'camera'}) {
     final link = parseTraceLink(value);
     if (link == null) {
+      ref.read(analyticsServiceProvider).logEvent(
+        'trace_lookup_failed',
+        surface: 'trace',
+        parameters: {'failure_reason': 'invalid'},
+      );
       setState(() => _state = const _Idle(invalidInput: true));
       return;
     }
     if (link.kind == TraceLinkKind.order) {
+      ref.read(analyticsServiceProvider).logEvent(
+        'trace_lookup_started',
+        surface: 'trace',
+        parameters: {
+          'target_type': 'order',
+          'lookup_source': source,
+          'target_id': link.id,
+        },
+      );
       context.push(link.path);
     } else {
-      _lookup(link.id);
+      _lookup(link.id, source: source);
     }
   }
 

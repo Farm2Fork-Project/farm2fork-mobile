@@ -5,6 +5,7 @@ import 'package:farm2fork_mobile/features/notifications/presentation/widgets/not
 import 'package:go_router/go_router.dart';
 import 'package:farm2fork_mobile/app/navigation/app_nav_config.dart';
 import 'package:farm2fork_mobile/core/ads/ad_slot.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -106,6 +107,12 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
               _searchTimer = Timer(const Duration(milliseconds: 250), () {
                 if (mounted) {
                   ref.read(searchQueryProvider.notifier).update(value);
+                  if (value.trim().isNotEmpty) {
+                    ref.read(analyticsServiceProvider).logSearch(
+                      searchTerm: value,
+                      surface: 'marketplace',
+                    );
+                  }
                 }
               });
             },
@@ -116,8 +123,13 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
           ),
           _CategoryChips(
             selected: activeCategory,
-            onSelect: (cat) =>
-                ref.read(activeCategoryProvider.notifier).select(cat),
+            onSelect: (cat) {
+              ref.read(activeCategoryProvider.notifier).select(cat);
+              ref.read(analyticsServiceProvider).logEvent(
+                'marketplace_filter_applied',
+                parameters: {'category': cat?.name ?? 'all'},
+              );
+            },
           ),
           Expanded(
             child: productsAsync.when(

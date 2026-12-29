@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/config/app_config.dart';
 import 'package:farm2fork_mobile/features/payments/data/models/payment.dart';
 import 'package:farm2fork_mobile/features/payments/data/repositories/payments_repository_provider.dart';
@@ -51,9 +52,39 @@ class PaymentController extends AsyncNotifier<PaymentFlowResult?> {
           throw StateError('Payment order mismatch');
         }
         _payments[orderId] = payment;
+        final analytics = ref.read(analyticsServiceProvider);
+        analytics.logAddPaymentInfo(
+          orderId: orderId,
+          paymentType: payment.gateway ?? 'safepay',
+          value: payment.amount,
+          currency: payment.currency,
+        );
+        if (payment.status == PaymentStatus.success) {
+          analytics.logPurchaseOnce(
+            orderId: orderId,
+            value: payment.amount,
+            paymentType: payment.gateway,
+            currency: payment.currency,
+          );
+        } else if (payment.status == PaymentStatus.failed) {
+          analytics.logEvent(
+            'payment_failed',
+            surface: 'buyer',
+            parameters: {
+              'order_id': orderId,
+              'payment_type': payment.gateway,
+              'failure_reason': 'gateway_failed',
+            },
+          );
+        }
       } on Object {
         _payments.remove(orderId);
         _errors.add(orderId);
+        ref.read(analyticsServiceProvider).logEvent(
+          'payment_failed',
+          surface: 'buyer',
+          parameters: {'order_id': orderId, 'failure_reason': 'request_error'},
+        );
       }
     }
     final result = _result();
@@ -82,6 +113,14 @@ class PaymentController extends AsyncNotifier<PaymentFlowResult?> {
             throw StateError('Payment order mismatch');
           }
           _payments[orderId] = payment;
+          if (payment.isRecentlyPaid) {
+            ref.read(analyticsServiceProvider).logPurchaseOnce(
+              orderId: orderId,
+              value: payment.amount,
+              paymentType: payment.gateway,
+              currency: payment.currency,
+            );
+          }
         }
       } on Object {
         // Do not show a stale success after a failed authenticated read.

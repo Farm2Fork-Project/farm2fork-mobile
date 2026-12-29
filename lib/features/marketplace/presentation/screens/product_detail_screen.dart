@@ -1,3 +1,5 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/widgets/initial_circle.dart';
 import 'package:farm2fork_mobile/core/widgets/product_photo.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +37,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _quantity = 1;
+  String? _trackedProductId;
 
   void _increment() => setState(() => _quantity++);
   void _decrement() {
@@ -70,6 +73,24 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         data: (product) {
           if (product == null) {
             return AppEmptyState(message: context.l10n.noDataFound);
+          }
+          if (_trackedProductId != product.id) {
+            _trackedProductId = product.id;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              ref.read(analyticsServiceProvider).logViewItem(
+                value: product.price,
+                item: AnalyticsEventItem(
+                  itemId: product.id,
+                  itemName: product.name,
+                  itemCategory: product.category.name,
+                  itemVariant: 'grade_${product.qualityGrade.name}',
+                  itemBrand: product.farmer.farmName,
+                  price: product.price,
+                  quantity: 1,
+                ),
+              );
+            });
           }
           return _ProductDetailBody(
             product: product,

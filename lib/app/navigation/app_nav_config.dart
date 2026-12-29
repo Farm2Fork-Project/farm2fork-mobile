@@ -125,6 +125,7 @@ abstract final class AppNavConfig {
     return location.startsWith('/auth') ||
         location.startsWith('/guest') ||
         location.startsWith('/marketplace/products/') ||
+        location.startsWith('/product/') ||
         location.startsWith('/trace/') ||
         (location.startsWith('/settings/') && !_isAccountSettings(location)) ||
         // Farmer onboarding pins the farm before the backend session exists.
@@ -143,7 +144,10 @@ abstract final class AppNavConfig {
       return true;
     }
     if (role == AppUserRole.admin) return false;
-    if (location.startsWith('/marketplace/products/')) return true;
+    if (location.startsWith('/marketplace/products/') ||
+        location.startsWith('/product/')) {
+      return true;
+    }
     // A product's provenance is public; any signed-in role may open it.
     if (location.startsWith('/trace/')) return true;
     if (location == '/pick-location') return true;

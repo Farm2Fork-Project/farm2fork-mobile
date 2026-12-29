@@ -1,4 +1,5 @@
 import 'package:farm2fork_mobile/app/navigation/app_nav_config.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/features/shipments/presentation/screens/earnings_screen.dart';
 import 'dart:async';
 
@@ -99,6 +100,14 @@ class _PushBindingState extends ConsumerState<PushBinding> {
       type: '${data['type']}',
       relatedEntityId: data['relatedEntityId'] as String?,
       relatedEntityModel: data['relatedEntityModel'] as String?,
+    );
+    ref.read(analyticsServiceProvider).logEvent(
+      'push_notification_opened',
+      parameters: {
+        'notification_type': '${data['type']}',
+        'related_model': data['relatedEntityModel'] as String?,
+        'has_route': route != null,
+      },
     );
     if (route == null) return;
     if (route.startsWith('/shipments/')) {

@@ -49,10 +49,12 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCv-EKMygv7FalbcyNHbrI8BiMle1hnCs0',
-    appId: '1:886626107303:android:b54e4ef35e46f436998082',
+    apiKey: 'AIzaSyDEOc68LSE2wedqDc_nIjHedLYuN739oQg',
+    appId: '1:886626107303:web:2fdd29c6a0c83c19998082',
     messagingSenderId: '886626107303',
     projectId: 'farm2fork-2a5b9',
+    authDomain: 'farm2fork-2a5b9.firebaseapp.com',
     storageBucket: 'farm2fork-2a5b9.firebasestorage.app',
+    measurementId: 'G-5614VKWJP6',
   );
 }

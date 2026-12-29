@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/media/photo_picker.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
@@ -196,6 +197,16 @@ class _ApplySheetState extends ConsumerState<_ApplySheet> {
             durationMonths: _months,
             documents: _documents,
           );
+      ref.read(analyticsServiceProvider).logEvent(
+        'loan_application_submitted',
+        surface: 'farmer',
+        parameters: {
+          'amount': double.parse(_amount.text.trim()),
+          'currency': 'PKR',
+          'duration_months': _months,
+          'document_count': _documents.length,
+        },
+      );
       ref.invalidate(myLoansProvider);
       if (mounted) {
         context.pop();

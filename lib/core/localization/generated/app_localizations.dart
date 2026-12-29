@@ -1997,7 +1997,7 @@ abstract class AppLocalizations {
   /// Privacy policy page content
   ///
   /// In en, this message translates to:
-  /// **'At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data solely to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties. The Android app shows ads from Google AdMob, which may use your device\'s advertising ID and ad activity to choose and measure ads.'**
+  /// **'At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties. The Android app shows ads from Google AdMob, which may use your device\'s advertising ID and ad activity to choose and measure ads. We use Google Analytics to understand how the website and apps are used. It receives your account ID, your activity, order and loan amounts, and delivery city, but not your name, email, phone number or CNIC.'**
   String get privacyPolicyContent;
 
   /// Terms & Conditions page title

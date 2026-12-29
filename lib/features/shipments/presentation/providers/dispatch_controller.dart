@@ -1,5 +1,6 @@
 import 'package:farm2fork_mobile/app/navigation/app_nav_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/location/geo_point.dart';
 import 'package:farm2fork_mobile/core/location/location_service.dart';
 import 'package:farm2fork_mobile/features/auth/presentation/providers/auth_controller.dart';
@@ -118,17 +119,33 @@ class DispatchController extends AsyncNotifier<DispatchState> {
     await ref
         .read(shipmentsRepositoryProvider)
         .setAvailability(online: true, location: here);
+    ref.read(analyticsServiceProvider).logEvent(
+      'transporter_availability_changed',
+      surface: 'transporter',
+      parameters: {'online': true, 'location_source': 'gps'},
+    );
     await refresh(force: true);
   });
   Future<void> goOffline() => _mutate(() async {
     await ref.read(shipmentsRepositoryProvider).setAvailability(online: false);
+    ref.read(analyticsServiceProvider).logEvent(
+      'transporter_availability_changed',
+      surface: 'transporter',
+      parameters: {'online': false, 'location_source': 'manual'},
+    );
     await refresh(force: true);
   });
   Future<void> reportLocation(GeoPoint location) =>
       ref.read(shipmentsRepositoryProvider).reportLocation(location);
   Future<Shipment> accept(String orderId) => _mutate(() async {
     try {
-      return await ref.read(shipmentsRepositoryProvider).claim(orderId);
+      final shipment = await ref.read(shipmentsRepositoryProvider).claim(orderId);
+      ref.read(analyticsServiceProvider).logEvent(
+        'delivery_offer_accepted',
+        surface: 'transporter',
+        parameters: {'order_id': orderId, 'shipment_id': shipment.id},
+      );
+      return shipment;
     } finally {
       await refresh(force: true);
       if (ref.mounted) ref.invalidate(shipmentsControllerProvider);
@@ -136,6 +153,11 @@ class DispatchController extends AsyncNotifier<DispatchState> {
   });
   Future<void> decline(String orderId) => _mutate(() async {
     await ref.read(shipmentsRepositoryProvider).decline(orderId);
+    ref.read(analyticsServiceProvider).logEvent(
+      'delivery_offer_declined',
+      surface: 'transporter',
+      parameters: {'order_id': orderId},
+    );
     final current = state.asData?.value;
     if (ref.mounted && _sameMutationUser && current != null) {
       state = AsyncData(
@@ -163,6 +185,11 @@ class DispatchController extends AsyncNotifier<DispatchState> {
           .updateStatus(shipmentId: shipmentId, status: status, note: note),
     );
     _applyShipment(updated);
+    ref.read(analyticsServiceProvider).logEvent(
+      'shipment_status_updated',
+      surface: 'transporter',
+      parameters: {'shipment_id': shipmentId, 'shipment_status': status.name},
+    );
     await refresh(force: true);
     if (ref.mounted) ref.invalidate(shipmentsControllerProvider);
   });
@@ -174,6 +201,11 @@ class DispatchController extends AsyncNotifier<DispatchState> {
           () => ref.read(shipmentsRepositoryProvider).complete(id, code, note),
         );
         _applyShipment(updated);
+        ref.read(analyticsServiceProvider).logEvent(
+          'shipment_status_updated',
+          surface: 'transporter',
+          parameters: {'shipment_id': id, 'shipment_status': 'delivered'},
+        );
         await refresh(force: true);
         if (ref.mounted) ref.invalidate(shipmentsControllerProvider);
       });
@@ -186,6 +218,11 @@ class DispatchController extends AsyncNotifier<DispatchState> {
             ref.read(shipmentsRepositoryProvider).reportIssue(id, reason, note),
       );
       _applyShipment(updated);
+      ref.read(analyticsServiceProvider).logEvent(
+        'delivery_issue_reported',
+        surface: 'transporter',
+        parameters: {'shipment_id': id, 'issue_reason': reason},
+      );
       await refresh(force: true);
       if (ref.mounted) ref.invalidate(shipmentsControllerProvider);
     },

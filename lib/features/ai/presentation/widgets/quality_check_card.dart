@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -97,6 +98,12 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
       _needCrop = false;
       _result = null;
     });
+    final analytics = ref.read(analyticsServiceProvider);
+    analytics.logEvent(
+      'ai_quality_check_requested',
+      surface: 'farmer',
+      parameters: {'crop_type': crop.name},
+    );
     try {
       final bytes = await photo.readAsBytes();
       if (!mounted || version != _requestVersion) return;
@@ -108,6 +115,17 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
             mimeType: _mimeFor(photo.name),
             crop: crop,
           );
+      analytics.logEvent(
+        'ai_quality_check_completed',
+        surface: 'farmer',
+        parameters: {
+          'crop_type': crop.name,
+          'model_grade': result.modelGrade,
+          'suggested_grade': result.suggestedListingGrade?.name,
+          'confidence': result.confidence,
+          'needs_review': result.needsReview,
+        },
+      );
       if (mounted && version == _requestVersion) {
         setState(() => _result = result);
       }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/features/cart/data/models/farmer_cart_group.dart';
 import 'package:farm2fork_mobile/features/cart/presentation/providers/cart_controller.dart';
 import 'package:farm2fork_mobile/features/orders/data/models/order.dart';
@@ -68,6 +69,7 @@ class CheckoutController extends AsyncNotifier<CheckoutResult?> {
       final repo = ref.read(ordersRepositoryProvider);
       final cart = ref.read(cartControllerProvider.notifier);
 
+      final analytics = ref.read(analyticsServiceProvider);
       final placed = <Order>[];
       final failed = <String>[];
 
@@ -81,6 +83,19 @@ class CheckoutController extends AsyncNotifier<CheckoutResult?> {
             idempotencyKey: _retryKeys.putIfAbsent(signature, _newKey),
           );
           _retryKeys.remove(signature);
+          analytics.logEvent(
+            'order_created',
+            surface: 'buyer',
+            parameters: {
+              'order_id': order.id,
+              'farmer_id': order.farmerId,
+              'value': order.grandTotal,
+              'shipping': order.deliveryFee,
+              'platform_fee': order.platformFeeAmount,
+              'item_count': order.items.fold<double>(0, (s, i) => s + i.quantity),
+              'currency': 'PKR',
+            },
+          );
           placed.add(order);
           // Clear only this farmer's items so a retry targets the rest.
           cart.clearFarmerGroup(group.farmerId);

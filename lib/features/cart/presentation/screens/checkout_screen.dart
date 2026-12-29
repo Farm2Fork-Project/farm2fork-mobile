@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -49,6 +51,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final Map<String, AsyncValue<OrderQuote>> _quotes = {};
   int _quoteGeneration = 0;
   String? _quotedKey;
+  bool _checkoutTracked = false;
 
   /// What a quote depends on: the pin and the cart. The written address does
   /// not change the price.
@@ -76,6 +79,32 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     _street.dispose();
     _zip.dispose();
     super.dispose();
+  }
+
+  /// Reports the start of checkout once, when the screen first shows items.
+  void _trackCheckoutOpened(List<FarmerCartGroup> groups) {
+    if (_checkoutTracked || groups.isEmpty) return;
+    _checkoutTracked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(analyticsServiceProvider).logBeginCheckout(
+        farmerGroupCount: groups.length,
+        value: groups.fold(0.0, (sum, group) => sum + group.grandTotal),
+        items: [
+          for (final group in groups)
+            for (final item in group.items)
+              AnalyticsEventItem(
+                itemId: item.product.id,
+                itemName: item.product.name,
+                itemCategory: item.product.category.name,
+                itemVariant: 'grade_${item.product.qualityGrade.name}',
+                itemBrand: item.product.farmer.farmName,
+                price: item.product.price,
+                quantity: item.quantity,
+              ),
+        ],
+      );
+    });
   }
 
   OrderAddress _address() => OrderAddress(
@@ -121,6 +150,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         if (!mounted || generation != _quoteGeneration) return;
         setState(() => _quotes[group.farmerId] = result);
       }),
+    );
+    if (!mounted || generation != _quoteGeneration) return;
+    final quotes = [
+      for (final group in groups) ?_quotes[group.farmerId]?.asData?.value,
+    ];
+    if (quotes.isEmpty || quotes.length != groups.length) return;
+    final address = _address();
+    ref.read(analyticsServiceProvider).logAddShippingInfo(
+      value: quotes.fold(0.0, (sum, quote) => sum + quote.grandTotal),
+      shipping: quotes.fold(0.0, (sum, quote) => sum + quote.deliveryFee),
+      farmerGroupCount: groups.length,
+      city: address.city,
+      province: address.province,
     );
   }
 
@@ -190,6 +232,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final groups = widget.farmerId == null
         ? allGroups
         : allGroups.where((g) => g.farmerId == widget.farmerId).toList();
+    _trackCheckoutOpened(groups);
     final current = _quotedKey == _key(groups);
     final quoted =
         current &&

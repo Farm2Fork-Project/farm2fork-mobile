@@ -72,6 +72,7 @@ class ApiPaymentsRepository implements PaymentsRepository {
       status: _status(dto['status'] as String?),
       gateway: dto['gateway'] as String?,
       checkoutUrl: body['checkoutUrl'] as String?,
+      paidAt: DateTime.tryParse(dto['paidAt'] as String? ?? ''),
       createdAt:
           DateTime.tryParse(dto['createdAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),

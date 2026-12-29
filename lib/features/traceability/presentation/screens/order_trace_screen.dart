@@ -2,20 +2,70 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:farm2fork_mobile/core/analytics/analytics_providers.dart';
 import 'package:farm2fork_mobile/core/error/api_exception.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import 'package:farm2fork_mobile/core/widgets/app_card.dart';
 import 'package:farm2fork_mobile/core/widgets/app_state_placeholder.dart';
+import '../../data/models/order_trace.dart';
 import '../../data/services/order_trace_service.dart';
 import '../widgets/trace_journey_view.dart';
 
-class OrderTraceScreen extends ConsumerWidget {
+class OrderTraceScreen extends ConsumerStatefulWidget {
   const OrderTraceScreen({super.key, required this.orderId});
   final String orderId;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrderTraceScreen> createState() => _OrderTraceScreenState();
+}
+
+class _OrderTraceScreenState extends ConsumerState<OrderTraceScreen> {
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      orderTraceProvider(widget.orderId),
+      (_, next) => _trackResult(next),
+      fireImmediately: true,
+    );
+  }
+
+  void _trackResult(AsyncValue<OrderTrace> result) {
+    if (result.isLoading) return;
+    final analytics = ref.read(analyticsServiceProvider);
+    if (result.hasError) {
+      final error = result.error;
+      analytics.logEvent(
+        'trace_lookup_failed',
+        surface: 'trace',
+        parameters: {
+          'target_type': 'order',
+          'failure_reason':
+              error is ApiException && error.kind == ApiErrorKind.notFound
+              ? 'not_found'
+              : 'error',
+        },
+      );
+      return;
+    }
+    final trace = result.requireValue;
+    analytics.logEvent(
+      'trace_verified',
+      surface: 'trace',
+      parameters: {
+        'target_type': 'order',
+        'target_id': widget.orderId,
+        'origin_status': trace.status,
+        'event_count': trace.events.length,
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final orderId = widget.orderId;
     final l10n = context.l10n;
     final trace = ref.watch(orderTraceProvider(orderId));
     return Scaffold(
