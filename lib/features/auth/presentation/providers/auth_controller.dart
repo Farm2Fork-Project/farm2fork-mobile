@@ -8,6 +8,9 @@ import 'package:farm2fork_mobile/features/auth/data/repositories/auth_repository
 
 final authControllerProvider = AsyncNotifierProvider<AuthController, AuthState>(
   AuthController.new,
+  // Restoring a session has no Retry button: a signed-in user who opens the
+  // app during an outage relies on these retries, so keep Riverpod's longer run.
+  retry: ProviderContainer.defaultRetry,
 );
 
 class AuthController extends AsyncNotifier<AuthState> {

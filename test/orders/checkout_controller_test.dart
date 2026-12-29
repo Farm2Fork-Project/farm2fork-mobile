@@ -37,6 +37,10 @@ const _address = OrderAddress(
 /// Records createOrder calls and can fail for specific farmers.
 class _RecordingOrdersRepo implements OrdersRepository {
   final List<List<OrderLine>> createdLines = [];
+  final List<String?> keys = [];
+
+  /// The order is saved but the reply never arrives.
+  bool loseResponse = false;
 
   @override
   Future<OrderQuote> quoteOrder({
@@ -55,8 +59,11 @@ class _RecordingOrdersRepo implements OrdersRepository {
   Future<Order> createOrder({
     required List<OrderLine> items,
     required OrderAddress shippingAddress,
+    String? idempotencyKey,
   }) async {
     createdLines.add(items);
+    keys.add(idempotencyKey);
+    if (loseResponse) throw Exception('connection reset');
     final now = DateTime(2026, 6, 15);
     // The first line's product id encodes the farmer in these tests via lookup
     // in the controller; here we just succeed/fail deterministically.
@@ -109,6 +116,7 @@ class _PartialFailRepo implements OrdersRepository {
   Future<Order> createOrder({
     required List<OrderLine> items,
     required OrderAddress shippingAddress,
+    String? idempotencyKey,
   }) async {
     // The controller passes product ids; we can't see farmer name here, so the
     // test wires distinct product ids and we fail on a known id prefix.
@@ -203,6 +211,28 @@ void main() {
       // Only farmerA cleared; farmerC remains in the cart.
       final remaining = container.read(cartControllerProvider);
       expect(remaining.map((i) => i.farmerId), ['farmerC']);
+    });
+
+    test('a retry after a lost response repeats the key', () async {
+      final repo = _RecordingOrdersRepo()..loseResponse = true;
+      final item = CartItem(
+        product: _product('A1', 'farmerA', 'Ali'),
+        quantity: 1,
+      );
+      final container = _containerWith(repo, [item]);
+      addTearDown(container.dispose);
+      final checkout = container.read(checkoutControllerProvider.notifier);
+
+      await checkout.submit(_address);
+      repo.loseResponse = false;
+      await checkout.submit(_address);
+      expect(repo.keys[0], matches(r'^[0-9a-f]{32}$'));
+      expect(repo.keys[1], repo.keys[0]);
+
+      // Once confirmed, buying the same thing again is a new order.
+      container.read(cartControllerProvider.notifier).addItem(item.product);
+      await checkout.submit(_address);
+      expect(repo.keys[2], isNot(repo.keys[1]));
     });
 
     test('partial success keeps the failed farmer in the cart', () async {

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farm2fork_mobile/features/cart/data/models/farmer_cart_group.dart';
 import 'package:farm2fork_mobile/features/cart/presentation/providers/cart_controller.dart';
@@ -24,6 +27,9 @@ class CheckoutResult {
 /// §6.1), clearing each group from the cart as its order succeeds so a retry
 /// only re-attempts the farmers that failed.
 class CheckoutController extends AsyncNotifier<CheckoutResult?> {
+  /// Retry keys of orders that are not yet confirmed, by what was ordered.
+  final _retryKeys = <String, String>{};
+
   @override
   CheckoutResult? build() => null;
 
@@ -67,10 +73,14 @@ class CheckoutController extends AsyncNotifier<CheckoutResult?> {
 
       for (final group in groups) {
         try {
+          final items = _linesFor(group);
+          final signature = _signature(group.farmerId, items, shippingAddress);
           final order = await repo.createOrder(
-            items: _linesFor(group),
+            items: items,
             shippingAddress: shippingAddress,
+            idempotencyKey: _retryKeys.putIfAbsent(signature, _newKey),
           );
+          _retryKeys.remove(signature);
           placed.add(order);
           // Clear only this farmer's items so a retry targets the rest.
           cart.clearFarmerGroup(group.farmerId);
@@ -84,6 +94,21 @@ class CheckoutController extends AsyncNotifier<CheckoutResult?> {
     state = result;
     return result.asData?.value ??
         const CheckoutResult(placed: [], failedFarmers: []);
+  }
+
+  String _signature(String farmerId, List<OrderLine> items, OrderAddress to) =>
+      jsonEncode([
+        farmerId,
+        for (final line in items) [line.productId, line.quantity],
+        [to.street, to.city, to.province, to.zip, to.lat, to.lng],
+      ]);
+
+  static String _newKey() {
+    final random = Random.secure();
+    return List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
   }
 
   List<OrderLine> _linesFor(FarmerCartGroup group) => group.items

@@ -49,3 +49,6 @@ app.*.map.json
 
 # Local Kotlin compiler sessions
 /android/.kotlin/
+
+# Gradle build output
+/android/build/

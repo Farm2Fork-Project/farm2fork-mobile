@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:farm2fork_mobile/core/widgets/initial_circle.dart';
 import 'package:farm2fork_mobile/core/error/api_exception.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import 'package:farm2fork_mobile/core/widgets/app_button.dart';
@@ -37,17 +38,14 @@ class AuthorHeader extends StatelessWidget {
     ].where((part) => part.isNotEmpty).join(' · ');
     return Row(
       children: [
-        CircleAvatar(
+        InitialCircle(
           radius: 20,
-          backgroundColor: AppColors.primaryGreenSoft,
-          child: Text(
-            author.name.isEmpty
-                ? '?'
-                : author.name.characters.first.toUpperCase(),
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.primaryGreenDark,
-              fontWeight: FontWeight.bold,
-            ),
+          initial: author.name.isEmpty
+              ? '?'
+              : author.name.characters.first.toUpperCase(),
+          style: AppTextStyles.body.copyWith(
+            color: AppColors.primaryGreenDark,
+            fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(width: 12),
@@ -133,7 +131,10 @@ class PostKindBadge extends StatelessWidget {
       PostKind.discussion => (AppColors.surfaceMedium, AppColors.textDark),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 3,
+      ),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -309,13 +310,11 @@ Future<void> showReportSheet(
   if (sent == null) return;
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
-        switch (sent) {
-          'sent' => l10n.reportSent,
-          'duplicate' => l10n.reportAlreadySent,
-          _ => l10n.communityActionFailed,
-        },
-      ),
+      content: Text(switch (sent) {
+        'sent' => l10n.reportSent,
+        'duplicate' => l10n.reportAlreadySent,
+        _ => l10n.communityActionFailed,
+      }),
     ),
   );
 }

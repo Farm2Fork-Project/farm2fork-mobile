@@ -1,3 +1,4 @@
+import 'package:farm2fork_mobile/core/widgets/initial_circle.dart';
 import 'package:farm2fork_mobile/core/widgets/product_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,7 +129,8 @@ class _ProductDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAvailable = product.status == ProductStatus.active && product.quantity >= 1;
+    final isAvailable =
+        product.status == ProductStatus.active && product.quantity >= 1;
     final locale = Localizations.localeOf(context);
 
     return CustomScrollView(
@@ -374,15 +376,10 @@ class _FarmerCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              CircleAvatar(
+              InitialCircle(
                 radius: 24,
-                backgroundColor: AppColors.primaryGreenSoft,
-                child: Text(
-                  title.isNotEmpty ? title[0].toUpperCase() : '?',
-                  style: AppTextStyles.h2.copyWith(
-                    color: AppColors.primaryGreen,
-                  ),
-                ),
+                initial: title.isNotEmpty ? title[0].toUpperCase() : '?',
+                style: AppTextStyles.h2.copyWith(color: AppColors.primaryGreen),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

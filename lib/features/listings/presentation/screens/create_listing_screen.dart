@@ -621,6 +621,10 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
                   builder: (context, name, _) => QualityCheckCard(
                     productName: name.text,
                     onInvalidateGrade: _invalidateAiGrade,
+                    onChooseGrade: (grade) => setState(() {
+                      _qualityGrade = grade;
+                      _gradeBeforeAi = null;
+                    }),
                     onApplyGrade: (grade) => setState(() {
                       _gradeBeforeAi ??= _qualityGrade;
                       _qualityGrade = grade;

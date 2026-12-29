@@ -1273,7 +1273,7 @@
   "@privacyPolicyTitle": {
     "description": "Privacy policy page title"
   },
-  "privacyPolicyContent": "At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data solely to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties.",
+  "privacyPolicyContent": "At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data solely to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties. The Android app shows ads from Google AdMob, which may use your device's advertising ID and ad activity to choose and measure ads.",
   "@privacyPolicyContent": {
     "description": "Privacy policy page content"
   },
@@ -1624,10 +1624,6 @@
   "aiCropNotTrained": "The model has no training data for this crop yet.",
   "@aiCropNotTrained": {
     "description": "Result caveat: crop not trained"
-  },
-  "aiLowConfidence": "Low confidence — check the grade yourself.",
-  "@aiLowConfidence": {
-    "description": "Result caveat: low confidence"
   },
   "aiUseGrade": "Use grade {grade}",
   "@aiUseGrade": {
@@ -3086,5 +3082,41 @@
   "mandiRatePer": "per {unit}",
   "@mandiRatePer": {"placeholders": {"unit": {"type": "String"}}},
   "mandiRateFair": "Fair price {amount}",
-  "@mandiRateFair": {"placeholders": {"amount": {"type": "String"}}}
+  "@mandiRateFair": {"placeholders": {"amount": {"type": "String"}}},
+  "aiReasonHeading": "No AI grade for this photo",
+  "aiReasonOtherCrop": "This looks like {seen}, not {crop}. Choose the right crop or take another photo.",
+  "@aiReasonOtherCrop": {"placeholders": {"seen": {"type": "String"}, "crop": {"type": "String"}}},
+  "aiReasonCropNotSeen": "We couldn't recognise {crop} in this photo. Take one that clearly shows your crop.",
+  "@aiReasonCropNotSeen": {"placeholders": {"crop": {"type": "String"}}},
+  "aiReasonUnsure": "The AI isn't sure enough to suggest a grade for this photo.",
+  "aiReasonUnfamiliar": "The AI can't grade this kind of photo reliably yet.",
+  "aiProblemBlurry": "The photo is blurry. Hold the phone steady and tap the crop to focus.",
+  "aiProblemTooDark": "The photo is too dark. Take it in daylight or near a window.",
+  "aiProblemTooBright": "The photo is too bright. Move out of direct sunlight.",
+  "aiProblemTooFar": "The crop is too far away. Move closer.",
+  "aiProblemObstructed": "Something is covering the crop. Clear it and try again.",
+  "aiProblemMixedProduce": "There is more than one crop in the photo. Photograph one crop at a time.",
+  "aiProblemWatermarkOrGraphic": "The photo has a watermark or text on it. Use your own photo of your crop.",
+  "aiProblemLowResolution": "The photo is too small to show detail. Use your phone's camera and move closer.",
+  "aiGuideTitle": "Choose the grade yourself",
+  "aiGuideGrainHow": "Take a handful from the middle of the sack and count 100 grains. How many are broken, damaged or discoloured?",
+  "aiGuideGrainA": "Fewer than 5",
+  "aiGuideGrainB": "5 to 14",
+  "aiGuideGrainC": "15 to 29",
+  "aiGuideGrainNote": "30 or more is below our listing grades.",
+  "aiGuideMangoHow": "Look at several mangoes from the lot, not only the best ones.",
+  "aiGuideMangoA": "Clean skin with almost no marks",
+  "aiGuideMangoB": "A few light marks, firm and sound",
+  "aiGuideMangoC": "Clear spots or bruises, but not rotten",
+  "aiGuideMangoNote": "Do not list rotten mangoes.",
+  "aiGuideOtherHow": "Check several pieces from the lot, not only the best ones.",
+  "aiGuideOtherA": "Clean and fresh, almost no damage",
+  "aiGuideOtherB": "Small marks, a little uneven",
+  "aiGuideOtherC": "Clear damage, but still usable",
+  "aiGuideOtherNote": "Do not list rotten or spoiled produce.",
+  "aiGuideSource": "This is a Farm2Fork guide, not an official standard.",
+  "aiGuideGrade": "Grade {grade}",
+  "@aiGuideGrade": {"placeholders": {"grade": {"type": "String"}}},
+  "aiGuideChosen": "Listing grade set to {grade}.",
+  "@aiGuideChosen": {"placeholders": {"grade": {"type": "String"}}}
 }

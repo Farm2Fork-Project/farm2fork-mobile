@@ -49,11 +49,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final Map<String, AsyncValue<OrderQuote>> _quotes = {};
   int _quoteGeneration = 0;
   String? _quotedKey;
+
+  /// What a quote depends on: the pin and the cart. The written address does
+  /// not change the price.
   String _key(List<FarmerCartGroup> groups) => jsonEncode([
-    _street.text,
-    _city,
-    _province?.wire,
-    _zip.text,
     _dropoff?.lat,
     _dropoff?.lng,
     for (final group in groups)
@@ -93,7 +92,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final generation = ++_quoteGeneration;
     final key = _key(groups);
     final repo = ref.read(ordersRepositoryProvider);
+    // The server insists on address text, which may not be typed yet.
+    final dropoffOnly = OrderAddress(
+      street: '-',
+      city: '-',
+      province: '-',
+      lat: _dropoff?.lat,
+      lng: _dropoff?.lng,
+    );
     setState(() {
+      _quotedKey = key;
       for (final group in groups) {
         _quotes[group.farmerId] = const AsyncLoading();
       }
@@ -106,15 +114,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               for (final item in group.items)
                 (productId: item.product.id, quantity: item.quantity),
             ],
-            shippingAddress: _address(),
+            shippingAddress: dropoffOnly,
           ),
         );
         // A newer pin superseded this request.
         if (!mounted || generation != _quoteGeneration) return;
-        setState(() {
-          _quotes[group.farmerId] = result;
-          _quotedKey = key;
-        });
+        setState(() => _quotes[group.farmerId] = result);
       }),
     );
   }
@@ -185,8 +190,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final groups = widget.farmerId == null
         ? allGroups
         : allGroups.where((g) => g.farmerId == widget.farmerId).toList();
+    final current = _quotedKey == _key(groups);
     final quoted =
-        _quotedKey == _key(groups) &&
+        current &&
         groups.every((group) => _quotes[group.farmerId]?.hasValue == true);
     final isSubmitting = ref.watch(checkoutControllerProvider).isLoading;
     final locale = Localizations.localeOf(context);
@@ -254,7 +260,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               _OrderGroupCard(
                                 group: group,
                                 locale: locale,
-                                quote: quoted ? _quotes[group.farmerId] : null,
+                                quote: current ? _quotes[group.farmerId] : null,
+                                pinned: _dropoff != null,
                               ),
                               const SizedBox(height: AppSpacing.md),
                             ],
@@ -337,13 +344,15 @@ class _OrderGroupCard extends StatelessWidget {
     required this.group,
     required this.locale,
     required this.quote,
+    required this.pinned,
   });
 
   final FarmerCartGroup group;
   final Locale locale;
 
-  /// Null until the drop-off is pinned.
+  /// Null until a quote is requested for this pin and cart.
   final AsyncValue<OrderQuote>? quote;
+  final bool pinned;
 
   @override
   Widget build(BuildContext context) {
@@ -421,7 +430,7 @@ extension on _OrderGroupCard {
     final note = AppTextStyles.small.copyWith(color: AppColors.textMuted);
     final q = quote;
     if (q == null) {
-      return [Text(context.l10n.deliveryFeePinFirst, style: note)];
+      return [if (!pinned) Text(context.l10n.deliveryFeePinFirst, style: note)];
     }
     return q.when(
       loading: () => [Text(context.l10n.deliveryFeeCalculating, style: note)],

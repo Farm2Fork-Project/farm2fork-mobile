@@ -44,6 +44,7 @@ class _Orders extends MockOrdersRepository {
   Future<Order> createOrder({
     required List<OrderLine> items,
     required OrderAddress shippingAddress,
+    String? idempotencyKey,
   }) async {
     created++;
     throw StateError('Fixture stops before navigation');
@@ -79,9 +80,61 @@ Future<void> _enter(WidgetTester tester, String label, String value) async {
   await tester.pump();
 }
 
+const _tomatoes = Product(
+  id: 'p',
+  farmerId: 'f',
+  name: 'Tomatoes',
+  category: ProductCategory.vegetables,
+  description: '',
+  price: 100,
+  quantity: 20,
+  unit: ProductUnit.kg,
+  farmer: FarmerSummary(
+    id: 'f',
+    name: 'Farmer',
+    farmName: 'Farm',
+    farmLocationAddress: '',
+  ),
+);
+
+Future<void> _pumpCheckout(
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const CheckoutScreen()),
+      GoRoute(
+        path: LocationPickerScreen.route,
+        builder: (context, _) => Scaffold(
+          body: TextButton(
+            onPressed: () => context.pop(const GeoPoint(31.5204, 74.3587)),
+            child: const Text('Select test pin'),
+          ),
+        ),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
-    'checkout validates pins, quotes without orders, and invalidates changed addresses and carts',
+    'checkout validates pins, quotes without orders, and keeps the quote until the pin or cart changes',
     (tester) async {
       final repo = _Orders();
       final container = ProviderContainer(
@@ -93,54 +146,8 @@ void main() {
       addTearDown(container.dispose);
       container
           .read(cartControllerProvider.notifier)
-          .addItem(
-            const Product(
-              id: 'p',
-              farmerId: 'f',
-              name: 'Tomatoes',
-              category: ProductCategory.vegetables,
-              description: '',
-              price: 100,
-              quantity: 20,
-              unit: ProductUnit.kg,
-              farmer: FarmerSummary(
-                id: 'f',
-                name: 'Farmer',
-                farmName: 'Farm',
-                farmLocationAddress: '',
-              ),
-            ),
-            quantity: 2,
-          );
-      final router = GoRouter(
-        routes: [
-          GoRoute(path: '/', builder: (_, _) => const CheckoutScreen()),
-          GoRoute(
-            path: LocationPickerScreen.route,
-            builder: (context, _) => Scaffold(
-              body: TextButton(
-                onPressed: () => context.pop(const GeoPoint(31.5204, 74.3587)),
-                child: const Text('Select test pin'),
-              ),
-            ),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: ScreenUtilInit(
-            designSize: const Size(390, 844),
-            builder: (_, _) => MaterialApp.router(
-              routerConfig: router,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+          .addItem(_tomatoes, quantity: 2);
+      await _pumpCheckout(tester, container);
       await _enter(tester, 'Street Address', 'Mall road');
       await pickCity(tester, find.byType(CityPickerField), 'Punjab', 'Lahore');
       await tester.tap(find.text('Get delivery quote'));
@@ -154,17 +161,48 @@ void main() {
       expect(repo.addresses.single.lat, 31.5204);
       expect(repo.created, 0);
       expect(find.text('Get delivery quote'), findsNothing);
+      // The written address does not change the price, so the quote stays.
       await pickCity(tester, find.byType(CityPickerField), 'Punjab', 'Multan');
-      expect(find.text('Get delivery quote'), findsOneWidget);
-      await tester.tap(find.text('Get delivery quote'));
-      await tester.pumpAndSettle();
-      expect(repo.addresses.last.city, 'Multan');
+      await _enter(tester, 'Street Address', 'Canal road');
+      expect(find.text('Get delivery quote'), findsNothing);
+      expect(
+        find.text('Pin the drop-off to see the delivery fee'),
+        findsNothing,
+      );
+      expect(repo.addresses, hasLength(1));
       container.read(cartControllerProvider.notifier).updateQuantity('p', 3);
       await tester.pumpAndSettle();
       expect(find.text('Get delivery quote'), findsOneWidget);
       expect(repo.created, 0);
     },
   );
+  testWidgets('pinning before typing the address shows the fee', (
+    tester,
+  ) async {
+    final repo = _Orders();
+    final container = ProviderContainer(
+      overrides: [
+        ordersRepositoryProvider.overrideWithValue(repo),
+        testLocationsOverride,
+      ],
+    );
+    addTearDown(container.dispose);
+    container
+        .read(cartControllerProvider.notifier)
+        .addItem(_tomatoes, quantity: 2);
+    await _pumpCheckout(tester, container);
+
+    await tester.ensureVisible(find.text('Pin drop-off on map'));
+    await tester.tap(find.text('Pin drop-off on map'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select test pin'));
+    await tester.pumpAndSettle();
+
+    // The server rejects blank address text, so the quote sends stand-ins.
+    expect(repo.addresses.single.street, '-');
+    expect(find.text('Pin the drop-off to see the delivery fee'), findsNothing);
+    expect(find.text('Get delivery quote'), findsNothing);
+  });
   testWidgets(
     'farmer loads and saves a complete pickup pin from pickers only',
     (tester) async {

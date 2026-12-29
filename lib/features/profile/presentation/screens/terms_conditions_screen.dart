@@ -38,10 +38,12 @@ class TermsConditionsScreen extends StatelessWidget {
                         size: 24,
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        context.l10n.termsConditionsTitle,
-                        style: AppTextStyles.h3.copyWith(
-                          color: AppColors.primaryGreenDark,
+                      Expanded(
+                        child: Text(
+                          context.l10n.termsConditionsTitle,
+                          style: AppTextStyles.h3.copyWith(
+                            color: AppColors.primaryGreenDark,
+                          ),
                         ),
                       ),
                     ],

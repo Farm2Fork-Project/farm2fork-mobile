@@ -21,39 +21,44 @@ class AppSettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: 2,
-      ),
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: const BoxDecoration(
-          color: AppColors.primaryGreenSoft,
-          shape: BoxShape.circle,
+    // ListTile paints its ink on the nearest Material. Without this one, a
+    // card's coloured decoration hides the tap ripple.
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 2,
         ),
-        child: Icon(icon, color: AppColors.primaryGreenDark, size: 20),
-      ),
-      title: Text(
-        title,
-        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
-      ),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle!,
-              style: AppTextStyles.small.copyWith(
-                color: AppColors.textMuted,
-                height: 1.5,
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: const BoxDecoration(
+            color: AppColors.primaryGreenSoft,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: AppColors.primaryGreenDark, size: 20),
+        ),
+        title: Text(
+          title,
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+        ),
+        subtitle: subtitle == null
+            ? null
+            : Text(
+                subtitle!,
+                style: AppTextStyles.small.copyWith(
+                  color: AppColors.textMuted,
+                  height: 1.5,
+                ),
               ),
-            ),
-      trailing: Icon(
-        Directionality.of(context) == TextDirection.rtl
-            ? Icons.chevron_left_rounded
-            : Icons.chevron_right_rounded,
-        color: AppColors.textMuted,
+        trailing: Icon(
+          Directionality.of(context) == TextDirection.rtl
+              ? Icons.chevron_left_rounded
+              : Icons.chevron_right_rounded,
+          color: AppColors.textMuted,
+        ),
+        onTap: onTap,
       ),
-      onTap: onTap,
     );
   }
 }

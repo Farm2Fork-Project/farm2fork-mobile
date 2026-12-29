@@ -15,10 +15,12 @@ class OrdersApiService {
   Future<Map<String, dynamic>> createOrder({
     required List<({String productId, int quantity})> items,
     required Map<String, dynamic> shippingAddress,
+    String? idempotencyKey,
   }) {
     return _unwrap(
       () => _dio.post<Map<String, dynamic>>(
         '/orders',
+        options: Options(headers: {'Idempotency-Key': ?idempotencyKey}),
         data: {
           'items': items
               .map((i) => {'productId': i.productId, 'quantity': i.quantity})

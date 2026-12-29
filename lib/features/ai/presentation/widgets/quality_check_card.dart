@@ -10,6 +10,7 @@ import 'package:farm2fork_mobile/core/widgets/app_card.dart';
 import 'package:farm2fork_mobile/features/ai/data/models/ai_models.dart';
 import 'package:farm2fork_mobile/features/ai/data/repositories/ai_repository_provider.dart';
 import 'package:farm2fork_mobile/features/ai/presentation/widgets/ai_assist_messages.dart';
+import 'package:farm2fork_mobile/features/ai/presentation/widgets/grade_guide.dart';
 import 'package:farm2fork_mobile/features/marketplace/data/models/product.dart';
 
 typedef PhotoPicker = Future<XFile?> Function(ImageSource source);
@@ -35,12 +36,16 @@ class QualityCheckCard extends ConsumerStatefulWidget {
     super.key,
     required this.productName,
     required this.onApplyGrade,
+    required this.onChooseGrade,
     this.pickPhoto = _defaultPicker,
     this.onInvalidateGrade,
   });
 
   final String productName;
   final ValueChanged<QualityGrade> onApplyGrade;
+
+  /// The farmer's own grade from the guide; unlike an AI grade it is not undone.
+  final ValueChanged<QualityGrade> onChooseGrade;
   final PhotoPicker pickPhoto;
   final VoidCallback? onInvalidateGrade;
 
@@ -51,6 +56,7 @@ class QualityCheckCard extends ConsumerStatefulWidget {
 class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
   GradableCrop? _crop;
   QualityCheck? _result;
+  QualityGrade? _chosen;
   AiErrorKind? _error;
   bool _needCrop = false;
   bool _loading = false;
@@ -60,6 +66,7 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
   void _invalidate() {
     _requestVersion++;
     _result = null;
+    _chosen = null;
     _error = null;
     _loading = false;
     widget.onInvalidateGrade?.call();
@@ -119,13 +126,10 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
     }
   }
 
-  String _cropLabel(BuildContext context, GradableCrop crop) => switch (crop) {
-    GradableCrop.wheat => context.l10n.cropWheat,
-    GradableCrop.rice => context.l10n.cropRice,
-    GradableCrop.mango => context.l10n.cropMango,
-    GradableCrop.maize => context.l10n.cropMaize,
-    GradableCrop.other => context.l10n.cropOther,
-  };
+  void _choose(QualityGrade grade) {
+    setState(() => _chosen = grade);
+    widget.onChooseGrade(grade);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +175,7 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
               for (final crop in GradableCrop.values)
                 DropdownMenuItem(
                   value: crop,
-                  child: Text(_cropLabel(context, crop)),
+                  child: Text(aiCropLabel(context, crop)),
                 ),
             ],
             onChanged: (crop) => setState(() {
@@ -181,8 +185,15 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
             }),
           ),
           const SizedBox(height: AppSpacing.md),
-          if (_crop == GradableCrop.other)
+          if (_crop == GradableCrop.other) ...[
             AiNote(text: l10n.aiOtherCropNoGrading),
+            const SizedBox(height: AppSpacing.md),
+            GradeGuide(
+              crop: GradableCrop.other,
+              chosen: _chosen,
+              onChoose: _choose,
+            ),
+          ],
           if (_crop != GradableCrop.other) ...[
             AppButton(
               label: l10n.aiTakePhoto,
@@ -210,8 +221,8 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
           ],
           if (result != null) ...[
             const SizedBox(height: AppSpacing.md),
-            AiNote(text: l10n.aiGradeAdvisory),
-            if (result.canApply)
+            if (result.canApply) ...[
+              AiNote(text: l10n.aiGradeAdvisory),
               Text(
                 l10n.aiGradeResult(
                   result.modelGrade,
@@ -221,6 +232,8 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
                   color: AppColors.primaryGreenDark,
                 ),
               ),
+            ] else
+              Text(l10n.aiReasonHeading, style: AppTextStyles.h3),
             const SizedBox(height: AppSpacing.xs),
             if (result.modelStatus == AiModelStatus.untrained)
               AiNote(text: l10n.aiPreviewResult, tone: AiNoteTone.warning),
@@ -228,9 +241,6 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
               const SizedBox(height: AppSpacing.xs),
               AiNote(text: l10n.aiCropNotTrained, tone: AiNoteTone.warning),
             ],
-            if (result.modelStatus == AiModelStatus.trained &&
-                result.lowConfidence)
-              AiNote(text: l10n.aiLowConfidence),
             const SizedBox(height: AppSpacing.sm),
             if (result.canApply)
               AppButton(
@@ -239,8 +249,15 @@ class _QualityCheckCardState extends ConsumerState<QualityCheckCard> {
                 onPressed: () =>
                     widget.onApplyGrade(result.suggestedListingGrade!),
               )
-            else
-              AiNote(text: l10n.aiReviewRecovery, tone: AiNoteTone.warning),
+            else ...[
+              for (final message in aiReviewMessages(context, result, _crop!))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: AiNote(text: message, tone: AiNoteTone.warning),
+                ),
+              const SizedBox(height: AppSpacing.sm),
+              GradeGuide(crop: _crop!, chosen: _chosen, onChoose: _choose),
+            ],
           ],
         ],
       ),

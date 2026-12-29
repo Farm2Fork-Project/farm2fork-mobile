@@ -14,6 +14,56 @@ String aiErrorMessage(BuildContext context, AiErrorKind kind) => switch (kind) {
   AiErrorKind.failed => context.l10n.aiFailed,
 };
 
+String aiCropLabel(BuildContext context, GradableCrop crop) => switch (crop) {
+  GradableCrop.wheat => context.l10n.cropWheat,
+  GradableCrop.rice => context.l10n.cropRice,
+  GradableCrop.mango => context.l10n.cropMango,
+  GradableCrop.maize => context.l10n.cropMaize,
+  GradableCrop.other => context.l10n.cropOther,
+};
+
+/// Why there is no AI grade, most useful first. Only for results that cannot
+/// be applied; anything unknown falls back to the general text.
+List<String> aiReviewMessages(
+  BuildContext context,
+  QualityCheck result,
+  GradableCrop crop,
+) {
+  final l10n = context.l10n;
+  String name(GradableCrop crop) => aiCropLabel(context, crop).toLowerCase();
+  final seen = result.detectedCrop;
+  final messages = [
+    if (result.reviewReason == 'crop_mismatch')
+      seen != null && seen.supportsGrading && seen != crop
+          ? l10n.aiReasonOtherCrop(name(seen), name(crop))
+          : l10n.aiReasonCropNotSeen(name(crop)),
+    for (final problem in result.photoProblems)
+      switch (problem) {
+        PhotoProblem.blurry => l10n.aiProblemBlurry,
+        PhotoProblem.tooDark => l10n.aiProblemTooDark,
+        PhotoProblem.tooBright => l10n.aiProblemTooBright,
+        PhotoProblem.tooFar => l10n.aiProblemTooFar,
+        PhotoProblem.obstructed => l10n.aiProblemObstructed,
+        PhotoProblem.mixedProduce => l10n.aiProblemMixedProduce,
+        PhotoProblem.watermarkOrGraphic => l10n.aiProblemWatermarkOrGraphic,
+        PhotoProblem.lowResolution => l10n.aiProblemLowResolution,
+      },
+  ];
+  if (messages.isNotEmpty) return messages.take(3).toList();
+  if (result.modelGrade == 'D' &&
+      result.reviewReason == null &&
+      result.modelStatus == AiModelStatus.trained) {
+    return [l10n.aiGradeD];
+  }
+  return [
+    switch (result.reviewReason) {
+      'low_confidence' => l10n.aiReasonUnsure,
+      'unfamiliar_photo' => l10n.aiReasonUnfamiliar,
+      _ => l10n.aiReviewRecovery,
+    },
+  ];
+}
+
 enum AiNoteTone { info, warning, error }
 
 /// Small icon + text line used for every AI caveat so they read the same.

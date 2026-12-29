@@ -1088,7 +1088,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get privacyPolicyContent =>
-      'ہم آپ کی رازداری کا احترام کرتے ہیں۔ ہم نام، ای میل، فون نمبر اور لوکیشن ڈیٹا صرف لسٹنگ اور ڈیلیوری ٹریکنگ کے لیے جمع کرتے ہیں۔ ہم کبھی بھی صارف کا ڈیٹا کسی تیسرے فریق کو فروخت نہیں کرتے۔';
+      'ہم آپ کی رازداری کا احترام کرتے ہیں۔ ہم نام، ای میل، فون نمبر اور لوکیشن ڈیٹا صرف لسٹنگ اور ڈیلیوری ٹریکنگ کے لیے جمع کرتے ہیں۔ ہم کبھی بھی صارف کا ڈیٹا کسی تیسرے فریق کو فروخت نہیں کرتے۔ اینڈرائیڈ ایپ میں گوگل ایڈموب کے اشتہارات دکھائے جاتے ہیں، جو اشتہارات منتخب کرنے اور ان کی کارکردگی جانچنے کے لیے آپ کے فون کی ایڈورٹائزنگ آئی ڈی اور اشتہارات سے متعلق سرگرمی استعمال کر سکتا ہے۔';
 
   @override
   String get termsConditionsTitle => 'شرائط و ضوابط';
@@ -1333,9 +1333,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get aiCropNotTrained =>
       'ماڈل کے پاس ابھی اس فصل کا تربیتی ڈیٹا نہیں ہے۔';
-
-  @override
-  String get aiLowConfidence => 'کم اعتماد — گریڈ خود بھی جانچ لیں۔';
 
   @override
   String aiUseGrade(String grade) {
@@ -2903,5 +2900,122 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String mandiRateFair(String amount) {
     return 'مناسب قیمت $amount';
+  }
+
+  @override
+  String get aiReasonHeading => 'اس تصویر کے لیے اے آئی گریڈ نہیں ملا';
+
+  @override
+  String aiReasonOtherCrop(String seen, String crop) {
+    return 'یہ تصویر $crop کے بجائے $seen کی لگتی ہے۔ درست فصل منتخب کریں یا دوسری تصویر لیں۔';
+  }
+
+  @override
+  String aiReasonCropNotSeen(String crop) {
+    return 'اس تصویر میں $crop کی شناخت نہیں ہو سکی۔ ایسی تصویر لیں جس میں آپ کی فصل واضح ہو۔';
+  }
+
+  @override
+  String get aiReasonUnsure =>
+      'اے آئی کو اس تصویر کے گریڈ پر پورا یقین نہیں ہے۔';
+
+  @override
+  String get aiReasonUnfamiliar =>
+      'اے آئی ابھی اس طرح کی تصویر کا قابلِ اعتماد گریڈ نہیں دے سکتا۔';
+
+  @override
+  String get aiProblemBlurry =>
+      'تصویر دھندلی ہے۔ فون کو مضبوطی سے پکڑیں اور فوکس کے لیے اسکرین پر فصل کو چھوئیں۔';
+
+  @override
+  String get aiProblemTooDark =>
+      'تصویر میں روشنی بہت کم ہے۔ دن کی روشنی میں یا کھڑکی کے پاس تصویر لیں۔';
+
+  @override
+  String get aiProblemTooBright =>
+      'تصویر میں روشنی بہت تیز ہے۔ براہِ راست دھوپ سے ہٹ کر تصویر لیں۔';
+
+  @override
+  String get aiProblemTooFar => 'فصل بہت دور ہے۔ قریب سے تصویر لیں۔';
+
+  @override
+  String get aiProblemObstructed =>
+      'فصل کے سامنے کوئی چیز ہے۔ اسے ہٹا کر دوبارہ تصویر لیں۔';
+
+  @override
+  String get aiProblemMixedProduce =>
+      'تصویر میں ایک سے زیادہ فصلیں ہیں۔ ایک وقت میں ایک ہی فصل کی تصویر لیں۔';
+
+  @override
+  String get aiProblemWatermarkOrGraphic =>
+      'تصویر پر واٹر مارک یا تحریر ہے۔ اپنی فصل کی خود لی ہوئی تصویر استعمال کریں۔';
+
+  @override
+  String get aiProblemLowResolution =>
+      'تصویر اتنی چھوٹی ہے کہ تفصیل نظر نہیں آتی۔ فون کے کیمرے سے قریب سے تصویر لیں۔';
+
+  @override
+  String get aiGuideTitle => 'گریڈ خود منتخب کریں';
+
+  @override
+  String get aiGuideGrainHow =>
+      'بوری کے درمیان سے مٹھی بھر دانے لیں اور 100 دانے گنیں۔ ان میں کتنے ٹوٹے، خراب یا بدرنگ ہیں؟';
+
+  @override
+  String get aiGuideGrainA => '5 سے کم';
+
+  @override
+  String get aiGuideGrainB => '5 سے 14';
+
+  @override
+  String get aiGuideGrainC => '15 سے 29';
+
+  @override
+  String get aiGuideGrainNote =>
+      '30 یا اس سے زیادہ ہوں تو معیار ہمارے لسٹنگ گریڈز سے کم ہے۔';
+
+  @override
+  String get aiGuideMangoHow => 'صرف اچھے آم نہیں، ڈھیر میں سے کئی آم دیکھیں۔';
+
+  @override
+  String get aiGuideMangoA => 'صاف چھلکا، نشان نہ ہونے کے برابر';
+
+  @override
+  String get aiGuideMangoB => 'چند ہلکے نشان، آم سخت اور ٹھیک';
+
+  @override
+  String get aiGuideMangoC => 'واضح داغ یا چوٹ کے نشان، مگر سڑا ہوا نہیں';
+
+  @override
+  String get aiGuideMangoNote => 'سڑے ہوئے آم لسٹ نہ کریں۔';
+
+  @override
+  String get aiGuideOtherHow =>
+      'صرف اچھا مال نہیں، ڈھیر کے کئی حصوں سے جانچیں۔';
+
+  @override
+  String get aiGuideOtherA => 'صاف اور تازہ، نقص نہ ہونے کے برابر';
+
+  @override
+  String get aiGuideOtherB => 'معمولی نشان یا تھوڑا فرق';
+
+  @override
+  String get aiGuideOtherC => 'واضح نقص، مگر قابلِ استعمال';
+
+  @override
+  String get aiGuideOtherNote => 'سڑی ہوئی یا خراب پیداوار لسٹ نہ کریں۔';
+
+  @override
+  String get aiGuideSource =>
+      'یہ فارم ٹو فورک کی رہنمائی ہے، سرکاری معیار نہیں۔';
+
+  @override
+  String aiGuideGrade(String grade) {
+    return 'گریڈ $grade';
+  }
+
+  @override
+  String aiGuideChosen(String grade) {
+    return 'لسٹنگ کا گریڈ $grade مقرر ہو گیا۔';
   }
 }

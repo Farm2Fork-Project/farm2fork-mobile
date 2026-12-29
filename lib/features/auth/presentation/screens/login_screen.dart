@@ -6,6 +6,7 @@ import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import 'package:farm2fork_mobile/core/theme/app_typography.dart';
 import 'package:farm2fork_mobile/core/widgets/app_button.dart';
+import 'package:farm2fork_mobile/core/widgets/brand_logo.dart';
 import 'package:farm2fork_mobile/features/auth/data/repositories/auth_repository.dart';
 import 'package:farm2fork_mobile/features/auth/presentation/providers/auth_controller.dart';
 import 'package:farm2fork_mobile/features/auth/presentation/providers/onboarding_session.dart';
@@ -169,7 +170,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _BrandMark(),
+                  const _LoginBrand(),
                   const SizedBox(height: AppSpacing.xl),
                   Semantics(
                     header: true,
@@ -289,10 +290,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Small leaf mark plus the app name. The product has no official logo yet, so
-/// this is a quiet stand-in built from the theme's green rather than a hero.
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
+class _LoginBrand extends StatelessWidget {
+  const _LoginBrand();
 
   @override
   Widget build(BuildContext context) {
@@ -301,19 +300,7 @@ class _BrandMark extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.primaryGreen,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-            child: const Icon(
-              Icons.eco_rounded,
-              color: AppColors.white,
-              size: 24,
-            ),
-          ),
+          const BrandMark(),
           const SizedBox(width: AppSpacing.md),
           Flexible(
             child: Text(

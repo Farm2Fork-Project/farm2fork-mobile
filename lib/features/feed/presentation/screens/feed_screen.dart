@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:farm2fork_mobile/app/navigation/app_nav_config.dart';
+import 'package:farm2fork_mobile/core/ads/ad_config.dart';
+import 'package:farm2fork_mobile/core/ads/ad_slot.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -117,13 +119,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 ),
               ),
             ),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pagePadding,
-                ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pagePadding,
+              ),
+              child: Row(
                 children: [
                   _FilterChip(
                     label: query.sort == FeedSort.top
@@ -200,7 +201,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                                 : Icons.forum_rounded,
                           ),
                         ),
-                      for (final post in posts)
+                      for (final (index, post) in posts.indexed) ...[
                         Padding(
                           padding: const EdgeInsets.only(bottom: AppSpacing.md),
                           child: _PostCard(
@@ -209,6 +210,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                             member: member,
                           ),
                         ),
+                        if (showsFeedAdAfter(index))
+                          NativeAdSlot(key: ValueKey('feed-ad-$index')),
+                      ],
                     ],
                   ),
                 ),
@@ -253,23 +257,26 @@ class _FilterChip extends StatelessWidget {
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 16, color: foreground),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(
-                    label,
-                    style: AppTextStyles.small.copyWith(
-                      color: foreground,
-                      fontWeight: FontWeight.w600,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 16, color: foreground),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      label,
+                      style: AppTextStyles.small.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

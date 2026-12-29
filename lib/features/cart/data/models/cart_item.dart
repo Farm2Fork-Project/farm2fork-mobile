@@ -17,6 +17,9 @@ abstract class CartItem with _$CartItem {
 extension CartItemX on CartItem {
   double get subtotal => product.price * quantity;
   String get farmerId => product.farmerId;
-  String get farmerName => product.farmer.name;
+  // The API sends only the farm's public name, never a personal one.
+  String get farmerName => product.farmer.name.isNotEmpty
+      ? product.farmer.name
+      : product.farmer.farmName;
   String get farmName => product.farmer.farmName;
 }
