@@ -65,6 +65,13 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- AdMob app ID. The ad unit IDs are in lib/core/ads/ad_config.dart. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-1352460636608136~2438814585" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
         <!-- FCM messages without an explicit channel use this one; the app
              creates it on start. -->
         <meta-data

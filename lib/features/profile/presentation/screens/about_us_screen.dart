@@ -6,6 +6,7 @@ import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import 'package:farm2fork_mobile/core/theme/app_typography.dart';
 import 'package:farm2fork_mobile/core/widgets/app_card.dart';
+import 'package:farm2fork_mobile/core/widgets/brand_logo.dart';
 
 class AboutUsScreen extends ConsumerWidget {
   const AboutUsScreen({super.key});
@@ -35,29 +36,7 @@ class AboutUsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primaryGreenSoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.agriculture_rounded,
-                        color: AppColors.primaryGreenDark,
-                        size: 48,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Center(
-                    child: Text(
-                      context.l10n.appName,
-                      style: AppTextStyles.h1.copyWith(
-                        color: AppColors.primaryGreenDark,
-                      ),
-                    ),
-                  ),
+                  const Center(child: BrandWordmark()),
                   const SizedBox(height: AppSpacing.xl),
                   Text(
                     context.l10n.aboutUsContent,

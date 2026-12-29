@@ -37,6 +37,8 @@ class AiApiService {
             contentType: DioMediaType.parse(mimeType),
           ),
         }),
+        // The backend waits up to 20 s for the AI service.
+        options: Options(receiveTimeout: const Duration(seconds: 25)),
       ),
     );
   }

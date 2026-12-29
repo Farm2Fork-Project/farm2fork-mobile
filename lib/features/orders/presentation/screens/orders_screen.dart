@@ -8,6 +8,7 @@ import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import 'package:farm2fork_mobile/core/theme/app_typography.dart';
+import 'package:farm2fork_mobile/core/widgets/app_tab.dart';
 import 'package:farm2fork_mobile/core/widgets/app_badge.dart';
 import 'package:farm2fork_mobile/core/widgets/app_card.dart';
 import 'package:farm2fork_mobile/core/widgets/app_state_placeholder.dart';
@@ -55,8 +56,12 @@ class OrdersScreen extends ConsumerWidget {
             ),
             unselectedLabelStyle: AppTextStyles.body,
             tabs: [
-              Tab(text: context.l10n.ordersTabActive),
-              Tab(text: context.l10n.ordersTabCompleted),
+              appTab(context, context.l10n.ordersTabActive, AppTextStyles.body),
+              appTab(
+                context,
+                context.l10n.ordersTabCompleted,
+                AppTextStyles.body,
+              ),
             ],
           ),
         ),

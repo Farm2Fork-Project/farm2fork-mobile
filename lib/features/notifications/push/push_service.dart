@@ -65,7 +65,7 @@ class FirebasePushService implements PushService {
 
     await _local.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_notification'),
         // FCM asks for permission; don't prompt twice.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,

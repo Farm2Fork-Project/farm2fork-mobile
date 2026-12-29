@@ -1090,7 +1090,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyContent =>
-      'At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data solely to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties.';
+      'At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data solely to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties. The Android app shows ads from Google AdMob, which may use your device\'s advertising ID and ad activity to choose and measure ads.';
 
   @override
   String get termsConditionsTitle => 'Terms & Conditions';
@@ -1335,9 +1335,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiCropNotTrained =>
       'The model has no training data for this crop yet.';
-
-  @override
-  String get aiLowConfidence => 'Low confidence — check the grade yourself.';
 
   @override
   String aiUseGrade(String grade) {
@@ -2928,5 +2925,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mandiRateFair(String amount) {
     return 'Fair price $amount';
+  }
+
+  @override
+  String get aiReasonHeading => 'No AI grade for this photo';
+
+  @override
+  String aiReasonOtherCrop(String seen, String crop) {
+    return 'This looks like $seen, not $crop. Choose the right crop or take another photo.';
+  }
+
+  @override
+  String aiReasonCropNotSeen(String crop) {
+    return 'We couldn\'t recognise $crop in this photo. Take one that clearly shows your crop.';
+  }
+
+  @override
+  String get aiReasonUnsure =>
+      'The AI isn\'t sure enough to suggest a grade for this photo.';
+
+  @override
+  String get aiReasonUnfamiliar =>
+      'The AI can\'t grade this kind of photo reliably yet.';
+
+  @override
+  String get aiProblemBlurry =>
+      'The photo is blurry. Hold the phone steady and tap the crop to focus.';
+
+  @override
+  String get aiProblemTooDark =>
+      'The photo is too dark. Take it in daylight or near a window.';
+
+  @override
+  String get aiProblemTooBright =>
+      'The photo is too bright. Move out of direct sunlight.';
+
+  @override
+  String get aiProblemTooFar => 'The crop is too far away. Move closer.';
+
+  @override
+  String get aiProblemObstructed =>
+      'Something is covering the crop. Clear it and try again.';
+
+  @override
+  String get aiProblemMixedProduce =>
+      'There is more than one crop in the photo. Photograph one crop at a time.';
+
+  @override
+  String get aiProblemWatermarkOrGraphic =>
+      'The photo has a watermark or text on it. Use your own photo of your crop.';
+
+  @override
+  String get aiProblemLowResolution =>
+      'The photo is too small to show detail. Use your phone\'s camera and move closer.';
+
+  @override
+  String get aiGuideTitle => 'Choose the grade yourself';
+
+  @override
+  String get aiGuideGrainHow =>
+      'Take a handful from the middle of the sack and count 100 grains. How many are broken, damaged or discoloured?';
+
+  @override
+  String get aiGuideGrainA => 'Fewer than 5';
+
+  @override
+  String get aiGuideGrainB => '5 to 14';
+
+  @override
+  String get aiGuideGrainC => '15 to 29';
+
+  @override
+  String get aiGuideGrainNote => '30 or more is below our listing grades.';
+
+  @override
+  String get aiGuideMangoHow =>
+      'Look at several mangoes from the lot, not only the best ones.';
+
+  @override
+  String get aiGuideMangoA => 'Clean skin with almost no marks';
+
+  @override
+  String get aiGuideMangoB => 'A few light marks, firm and sound';
+
+  @override
+  String get aiGuideMangoC => 'Clear spots or bruises, but not rotten';
+
+  @override
+  String get aiGuideMangoNote => 'Do not list rotten mangoes.';
+
+  @override
+  String get aiGuideOtherHow =>
+      'Check several pieces from the lot, not only the best ones.';
+
+  @override
+  String get aiGuideOtherA => 'Clean and fresh, almost no damage';
+
+  @override
+  String get aiGuideOtherB => 'Small marks, a little uneven';
+
+  @override
+  String get aiGuideOtherC => 'Clear damage, but still usable';
+
+  @override
+  String get aiGuideOtherNote => 'Do not list rotten or spoiled produce.';
+
+  @override
+  String get aiGuideSource =>
+      'This is a Farm2Fork guide, not an official standard.';
+
+  @override
+  String aiGuideGrade(String grade) {
+    return 'Grade $grade';
+  }
+
+  @override
+  String aiGuideChosen(String grade) {
+    return 'Listing grade set to $grade.';
   }
 }

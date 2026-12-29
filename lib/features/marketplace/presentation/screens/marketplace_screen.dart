@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farm2fork_mobile/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:go_router/go_router.dart';
 import 'package:farm2fork_mobile/app/navigation/app_nav_config.dart';
+import 'package:farm2fork_mobile/core/ads/ad_slot.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
@@ -195,6 +196,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
               },
             ),
           ),
+          const BannerAdSlot(),
         ],
       ),
     );
@@ -253,11 +255,10 @@ class _CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categories = ProductCategory.values;
-    return SizedBox(
-      height: 44,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding),
-        scrollDirection: Axis.horizontal,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePadding),
+      scrollDirection: Axis.horizontal,
+      child: Row(
         children: [
           _Chip(
             label: context.l10n.allCategories,
@@ -305,6 +306,7 @@ class _Chip extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           alignment: Alignment.center,
+          constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.xs,

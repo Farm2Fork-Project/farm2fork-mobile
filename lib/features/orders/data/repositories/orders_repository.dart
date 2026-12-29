@@ -13,9 +13,12 @@ abstract class OrdersRepository {
   /// Places one order for a single farmer. The backend resolves prices, the
   /// farmer, totals and platform fee; callers send only product lines and the
   /// shipping address. Returns the created [Order].
+  /// Repeating a call with the same [idempotencyKey] returns the order the
+  /// first one saved, so a lost response never creates a second order.
   Future<Order> createOrder({
     required List<OrderLine> items,
     required OrderAddress shippingAddress,
+    String? idempotencyKey,
   });
 
   /// Prices one farmer's cart (items, platform fee and the fixed delivery

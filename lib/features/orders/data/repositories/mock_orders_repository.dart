@@ -106,6 +106,7 @@ class MockOrdersRepository implements OrdersRepository {
   Future<Order> createOrder({
     required List<OrderLine> items,
     required OrderAddress shippingAddress,
+    String? idempotencyKey,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     // The mock has no product catalogue to resolve prices from, so it builds a

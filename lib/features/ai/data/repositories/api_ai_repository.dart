@@ -115,6 +115,7 @@ class ApiAiRepository implements AiRepository {
     );
     final suggested = dto['suggestedListingGrade'];
     final similarity = dto['photoSimilarity'];
+    final problems = dto['photoProblems'];
     final confidence = _number(dto['confidenceScore']);
     final safe =
         dto.containsKey('reviewReason') &&
@@ -147,6 +148,13 @@ class ApiAiRepository implements AiRepository {
       photoSimilarity: dto['photoSimilarity'] is num
           ? (dto['photoSimilarity'] as num).toDouble()
           : null,
+      detectedCrop: GradableCrop.values
+          .where((crop) => crop.name == dto['detectedCrop'])
+          .firstOrNull,
+      photoProblems: [
+        for (final problem in PhotoProblem.values)
+          if (problems is List && problems.contains(problem.wire)) problem,
+      ],
       lowConfidence: dto['lowConfidence'] == true,
       modelStatus: _modelStatus(dto['modelStatus']) ?? AiModelStatus.untrained,
     );

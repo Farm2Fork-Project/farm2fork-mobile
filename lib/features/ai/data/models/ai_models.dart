@@ -11,6 +11,21 @@ enum GradableCrop {
   bool get supportsGrading => this != other;
 }
 
+/// Fixed codes from the backend's optional photo check, in display order.
+enum PhotoProblem {
+  blurry('blurry'),
+  tooDark('too_dark'),
+  tooBright('too_bright'),
+  tooFar('too_far'),
+  obstructed('obstructed'),
+  mixedProduce('mixed_produce'),
+  watermarkOrGraphic('watermark_or_graphic'),
+  lowResolution('low_resolution');
+
+  const PhotoProblem(this.wire);
+  final String wire;
+}
+
 enum AiModelStatus { trained, untrained, unavailable }
 
 class AiStatus {
@@ -61,6 +76,8 @@ class QualityCheck {
     this.needsReview = true,
     this.reviewReason,
     this.photoSimilarity,
+    this.detectedCrop,
+    this.photoProblems = const [],
   });
 
   /// Raw model output, A-D.
@@ -75,6 +92,10 @@ class QualityCheck {
   final bool needsReview;
   final String? reviewReason;
   final double? photoSimilarity;
+
+  /// Crop the photo check saw; null when it is off or did not answer.
+  final GradableCrop? detectedCrop;
+  final List<PhotoProblem> photoProblems;
   bool get canApply =>
       !needsReview &&
       reviewReason == null &&

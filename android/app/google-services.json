@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "886626107303-q3pmglvjvehbrncbilk35jq3e361cog5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.farm2fork.app",
+            "certificate_hash": "57e2207017488414b77d696e383d00705b9a7b92"
+          }
+        },
+        {
           "client_id": "886626107303-sqk567983p5k6fe7v3u06soc69ejt8tb.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

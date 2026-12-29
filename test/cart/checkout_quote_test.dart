@@ -35,6 +35,7 @@ class _Orders implements OrdersRepository {
   Future<Order> createOrder({
     required List<OrderLine> items,
     required OrderAddress shippingAddress,
+    String? idempotencyKey,
   }) => throw UnimplementedError();
 
   @override

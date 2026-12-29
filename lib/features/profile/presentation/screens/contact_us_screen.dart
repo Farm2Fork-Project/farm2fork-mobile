@@ -81,6 +81,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     // Subject dropdown
                     DropdownButtonFormField<String>(
                       initialValue: _subject,
+                      isExpanded: true,
                       style: AppTextStyles.body,
                       decoration: InputDecoration(
                         labelText: context.l10n.contactSubject,

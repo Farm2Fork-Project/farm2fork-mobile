@@ -1997,7 +1997,7 @@ abstract class AppLocalizations {
   /// Privacy policy page content
   ///
   /// In en, this message translates to:
-  /// **'At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data solely to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties.'**
+  /// **'At Farm2Fork, we value your privacy. We collect profile details (name, email, phone number) and location data solely to facilitate transactions, listing maps, and shipment tracking. Transaction details are securely recorded to audit delivery steps, and we never sell user data to third parties. The Android app shows ads from Google AdMob, which may use your device\'s advertising ID and ad activity to choose and measure ads.'**
   String get privacyPolicyContent;
 
   /// Terms & Conditions page title
@@ -2425,12 +2425,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model has no training data for this crop yet.'**
   String get aiCropNotTrained;
-
-  /// Result caveat: low confidence
-  ///
-  /// In en, this message translates to:
-  /// **'Low confidence — check the grade yourself.'**
-  String get aiLowConfidence;
 
   /// Button applying the suggested grade
   ///
@@ -5131,6 +5125,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fair price {amount}'**
   String mandiRateFair(String amount);
+
+  /// No description provided for @aiReasonHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI grade for this photo'**
+  String get aiReasonHeading;
+
+  /// No description provided for @aiReasonOtherCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like {seen}, not {crop}. Choose the right crop or take another photo.'**
+  String aiReasonOtherCrop(String seen, String crop);
+
+  /// No description provided for @aiReasonCropNotSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t recognise {crop} in this photo. Take one that clearly shows your crop.'**
+  String aiReasonCropNotSeen(String crop);
+
+  /// No description provided for @aiReasonUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI isn\'t sure enough to suggest a grade for this photo.'**
+  String get aiReasonUnsure;
+
+  /// No description provided for @aiReasonUnfamiliar.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI can\'t grade this kind of photo reliably yet.'**
+  String get aiReasonUnfamiliar;
+
+  /// No description provided for @aiProblemBlurry.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is blurry. Hold the phone steady and tap the crop to focus.'**
+  String get aiProblemBlurry;
+
+  /// No description provided for @aiProblemTooDark.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is too dark. Take it in daylight or near a window.'**
+  String get aiProblemTooDark;
+
+  /// No description provided for @aiProblemTooBright.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is too bright. Move out of direct sunlight.'**
+  String get aiProblemTooBright;
+
+  /// No description provided for @aiProblemTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'The crop is too far away. Move closer.'**
+  String get aiProblemTooFar;
+
+  /// No description provided for @aiProblemObstructed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is covering the crop. Clear it and try again.'**
+  String get aiProblemObstructed;
+
+  /// No description provided for @aiProblemMixedProduce.
+  ///
+  /// In en, this message translates to:
+  /// **'There is more than one crop in the photo. Photograph one crop at a time.'**
+  String get aiProblemMixedProduce;
+
+  /// No description provided for @aiProblemWatermarkOrGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo has a watermark or text on it. Use your own photo of your crop.'**
+  String get aiProblemWatermarkOrGraphic;
+
+  /// No description provided for @aiProblemLowResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is too small to show detail. Use your phone\'s camera and move closer.'**
+  String get aiProblemLowResolution;
+
+  /// No description provided for @aiGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the grade yourself'**
+  String get aiGuideTitle;
+
+  /// No description provided for @aiGuideGrainHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a handful from the middle of the sack and count 100 grains. How many are broken, damaged or discoloured?'**
+  String get aiGuideGrainHow;
+
+  /// No description provided for @aiGuideGrainA.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer than 5'**
+  String get aiGuideGrainA;
+
+  /// No description provided for @aiGuideGrainB.
+  ///
+  /// In en, this message translates to:
+  /// **'5 to 14'**
+  String get aiGuideGrainB;
+
+  /// No description provided for @aiGuideGrainC.
+  ///
+  /// In en, this message translates to:
+  /// **'15 to 29'**
+  String get aiGuideGrainC;
+
+  /// No description provided for @aiGuideGrainNote.
+  ///
+  /// In en, this message translates to:
+  /// **'30 or more is below our listing grades.'**
+  String get aiGuideGrainNote;
+
+  /// No description provided for @aiGuideMangoHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at several mangoes from the lot, not only the best ones.'**
+  String get aiGuideMangoHow;
+
+  /// No description provided for @aiGuideMangoA.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean skin with almost no marks'**
+  String get aiGuideMangoA;
+
+  /// No description provided for @aiGuideMangoB.
+  ///
+  /// In en, this message translates to:
+  /// **'A few light marks, firm and sound'**
+  String get aiGuideMangoB;
+
+  /// No description provided for @aiGuideMangoC.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear spots or bruises, but not rotten'**
+  String get aiGuideMangoC;
+
+  /// No description provided for @aiGuideMangoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not list rotten mangoes.'**
+  String get aiGuideMangoNote;
+
+  /// No description provided for @aiGuideOtherHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check several pieces from the lot, not only the best ones.'**
+  String get aiGuideOtherHow;
+
+  /// No description provided for @aiGuideOtherA.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean and fresh, almost no damage'**
+  String get aiGuideOtherA;
+
+  /// No description provided for @aiGuideOtherB.
+  ///
+  /// In en, this message translates to:
+  /// **'Small marks, a little uneven'**
+  String get aiGuideOtherB;
+
+  /// No description provided for @aiGuideOtherC.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear damage, but still usable'**
+  String get aiGuideOtherC;
+
+  /// No description provided for @aiGuideOtherNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not list rotten or spoiled produce.'**
+  String get aiGuideOtherNote;
+
+  /// No description provided for @aiGuideSource.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a Farm2Fork guide, not an official standard.'**
+  String get aiGuideSource;
+
+  /// No description provided for @aiGuideGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade {grade}'**
+  String aiGuideGrade(String grade);
+
+  /// No description provided for @aiGuideChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing grade set to {grade}.'**
+  String aiGuideChosen(String grade);
 }
 
 class _AppLocalizationsDelegate

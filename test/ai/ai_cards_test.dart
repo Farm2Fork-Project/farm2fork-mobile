@@ -159,6 +159,7 @@ void main() {
         QualityCheckCard(
           productName: 'Chaunsa Mango',
           onApplyGrade: (grade) => applied = grade,
+          onChooseGrade: (_) {},
           pickPhoto: _fakePhoto,
         ),
       );
@@ -204,6 +205,7 @@ void main() {
       QualityCheckCard(
         productName: 'Fresh produce',
         onApplyGrade: (_) {},
+        onChooseGrade: (_) {},
         pickPhoto: _fakePhoto,
       ),
     );
@@ -221,7 +223,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.gradedCrop, GradableCrop.rice);
-    expect(find.textContaining('Retake a clear crop photo'), findsOneWidget);
+    expect(find.textContaining('Below listing grades (D)'), findsOneWidget);
     expect(find.textContaining('Use grade'), findsNothing);
   });
   testWidgets('Other never picks a photo or calls grading', (tester) async {
@@ -233,6 +235,7 @@ void main() {
       QualityCheckCard(
         productName: 'Cotton',
         onApplyGrade: (_) {},
+        onChooseGrade: (_) {},
         pickPhoto: (_) async {
           picks++;
           return _fakePhoto(ImageSource.gallery);
@@ -258,6 +261,7 @@ void main() {
       QualityCheckCard(
         productName: 'Wheat',
         onApplyGrade: (_) {},
+        onChooseGrade: (_) {},
         pickPhoto: _fakePhoto,
       ),
     );
@@ -286,7 +290,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Grade A'), findsNothing);
+    expect(find.textContaining('confidence'), findsNothing);
     expect(find.text('Use grade A'), findsNothing);
   });
   testWidgets(
@@ -304,6 +308,7 @@ void main() {
           builder: (_, value, _) => QualityCheckCard(
             productName: value,
             onApplyGrade: (_) {},
+            onChooseGrade: (_) {},
             pickPhoto: _fakePhoto,
           ),
         ),
@@ -359,6 +364,7 @@ void main() {
       QualityCheckCard(
         productName: 'Wheat',
         onApplyGrade: (_) {},
+        onChooseGrade: (_) {},
         onInvalidateGrade: () => invalidations++,
         pickPhoto: (source) =>
             ++picks == 1 ? _fakePhoto(source) : replacement.future,
@@ -378,5 +384,97 @@ void main() {
     expect(invalidations, before + 1);
     replacement.complete(null);
     await tester.pumpAndSettle();
+  });
+
+  Future<List<QualityGrade>> checkWheat(
+    WidgetTester tester,
+    QualityCheck quality,
+  ) async {
+    final chosen = <QualityGrade>[];
+    await _pump(
+      tester,
+      _Repo(quality: quality),
+      QualityCheckCard(
+        productName: 'Wheat',
+        onApplyGrade: (_) => fail('A manual choice is not an AI grade'),
+        onChooseGrade: chosen.add,
+        pickPhoto: _fakePhoto,
+      ),
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<GradableCrop>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wheat').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose from gallery'));
+    await tester.pumpAndSettle();
+    return chosen;
+  }
+
+  QualityCheck referred({
+    String? reason,
+    GradableCrop? seen,
+    List<PhotoProblem> problems = const [],
+  }) => QualityCheck(
+    modelGrade: 'D',
+    suggestedListingGrade: null,
+    confidence: 0.8,
+    cropSupported: true,
+    lowConfidence: false,
+    modelStatus: AiModelStatus.trained,
+    reviewReason: reason,
+    detectedCrop: seen,
+    photoProblems: problems,
+  );
+
+  for (final (name, quality, expected) in [
+    (
+      'another crop',
+      referred(reason: 'crop_mismatch', seen: GradableCrop.rice),
+      ['looks like rice, not wheat'],
+    ),
+    (
+      'no crop',
+      referred(reason: 'crop_mismatch', seen: GradableCrop.other),
+      ["couldn't recognise wheat"],
+    ),
+    (
+      'photo problems',
+      referred(
+        reason: 'unfamiliar_photo',
+        problems: [PhotoProblem.blurry, PhotoProblem.tooDark],
+      ),
+      ['photo is blurry', 'too dark'],
+    ),
+    (
+      'an unsure model',
+      referred(reason: 'low_confidence'),
+      ["isn't sure enough"],
+    ),
+    (
+      'an unfamiliar photo',
+      referred(reason: 'unfamiliar_photo'),
+      ["can't grade this kind of photo"],
+    ),
+  ]) {
+    testWidgets('explains $name and offers the manual guide', (tester) async {
+      await checkWheat(tester, quality);
+      for (final text in expected) {
+        expect(find.textContaining(text), findsOneWidget);
+      }
+      expect(find.textContaining('count 100 grains'), findsOneWidget);
+      expect(find.textContaining('Below listing grades'), findsNothing);
+    });
+  }
+
+  testWidgets('a grade from the guide is the farmer\'s own choice', (
+    tester,
+  ) async {
+    final chosen = await checkWheat(tester, referred(reason: 'low_confidence'));
+    expect(find.textContaining('Listing grade set'), findsNothing);
+    await tester.ensureVisible(find.text('5 to 14'));
+    await tester.tap(find.text('5 to 14'));
+    await tester.pumpAndSettle();
+    expect(chosen, [QualityGrade.b]);
+    expect(find.text('Listing grade set to B.'), findsOneWidget);
   });
 }

@@ -31,58 +31,64 @@ class AuthRequiredPrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     final promptTitle = title ?? context.l10n.loginRequired;
 
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: AppColors.primaryGreenSoft,
-            child: Icon(
-              icon ?? Icons.lock_outline_rounded,
-              color: AppColors.primaryGreenDark,
-              size: 28,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            promptTitle,
-            style: AppTextStyles.h3,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            message,
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.textMuted,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: context.l10n.login,
-            expand: true,
-            onPressed: onLogin ?? () => context.push('/auth/login'),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: context.l10n.createAccount,
-            variant: AppButtonVariant.secondary,
-            expand: true,
-            onPressed: onSignup ?? () => context.push('/auth/login'),
-          ),
-          if (showDismiss) ...[
-            const SizedBox(height: AppSpacing.md),
-            TextButton(
-              onPressed: onDismiss ?? () => Navigator.pop(context),
-              child: Text(
-                context.l10n.authRequiredDismiss,
-                style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+    // Short screens and long translations scroll instead of overflowing.
+    return SingleChildScrollView(
+      primary: false,
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.primaryGreenSoft,
+              child: Icon(
+                icon ?? Icons.lock_outline_rounded,
+                color: AppColors.primaryGreenDark,
+                size: 28,
               ),
             ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              promptTitle,
+              style: AppTextStyles.h3,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              message,
+              style: AppTextStyles.body.copyWith(
+                color: AppColors.textMuted,
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            AppButton(
+              label: context.l10n.login,
+              expand: true,
+              onPressed: onLogin ?? () => context.push('/auth/login'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: context.l10n.createAccount,
+              variant: AppButtonVariant.secondary,
+              expand: true,
+              onPressed: onSignup ?? () => context.push('/auth/login'),
+            ),
+            if (showDismiss) ...[
+              const SizedBox(height: AppSpacing.md),
+              TextButton(
+                onPressed: onDismiss ?? () => Navigator.pop(context),
+                child: Text(
+                  context.l10n.authRequiredDismiss,
+                  style: AppTextStyles.small.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -82,6 +82,35 @@ void main() {
     expect(result.suggestedListingGrade, isNull);
   });
 
+  test('reads known photo findings and ignores unknown ones', () async {
+    for (final (extra, crop, problems) in [
+      (<String, dynamic>{}, null, <PhotoProblem>[]),
+      (
+        <String, dynamic>{
+          'detectedCrop': 'rice',
+          'photoProblems': ['too_dark', 'nope', 7, 'blurry'],
+        },
+        GradableCrop.rice,
+        [PhotoProblem.blurry, PhotoProblem.tooDark],
+      ),
+      (
+        <String, dynamic>{'detectedCrop': 5, 'photoProblems': 'blurry'},
+        null,
+        <PhotoProblem>[],
+      ),
+    ]) {
+      final result = await ApiAiRepository(_Api(response: extra)).checkQuality(
+        bytes: [1],
+        filename: 'wheat.jpg',
+        mimeType: 'image/jpeg',
+        crop: GradableCrop.wheat,
+      );
+      expect(result.detectedCrop, crop);
+      expect(result.photoProblems, problems);
+      expect(result.canApply, isFalse);
+    }
+  });
+
   test('quality safety gates override an optimistic listing grade', () async {
     final safe = <String, dynamic>{
       'modelGrade': 'A',
