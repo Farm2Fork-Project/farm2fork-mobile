@@ -63,6 +63,8 @@ dependencies:
   latlong2: ^0.10.1
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   crypto: ^3.0.7
   flutter_test:
     sdk: flutter
