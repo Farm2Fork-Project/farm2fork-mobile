@@ -127,8 +127,15 @@ void main() {
     expect(repo.requested, [_id]);
     expect(find.text('Origin verified on ledger'), findsOneWidget);
     expect(find.text('Chaunsa Mangoes'), findsOneWidget);
-    expect(find.text('Green Valley Farm · Multan, Punjab'), findsOneWidget);
-    expect(find.text('1 of 2 recorded on ledger'), findsOneWidget);
+    expect(find.text('Delivered to the buyer'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Green Valley Farm · Multan, Punjab'),
+      200,
+    );
+    await tester.scrollUntilVisible(
+      find.text('1 of 2 recorded on ledger'),
+      200,
+    );
     await tester.scrollUntilVisible(find.text('Recorded on ledger'), 200);
     expect(find.text('Recorded on ledger'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Ledger recording failed'), 200);

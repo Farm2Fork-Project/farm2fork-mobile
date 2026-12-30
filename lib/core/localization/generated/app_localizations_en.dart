@@ -3043,4 +3043,197 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiGuideChosen(String grade) {
     return 'Listing grade set to $grade.';
   }
+
+  @override
+  String get traceEventShipmentIssueReported => 'Delivery problem reported';
+
+  @override
+  String get traceEventShipmentReassigned => 'New transporter assigned';
+
+  @override
+  String get traceEventShipmentResumed => 'Delivery resumed';
+
+  @override
+  String get traceEventShipmentReturned => 'Returned to the farm';
+
+  @override
+  String get traceRoleAdmin => 'Farm2Fork team';
+
+  @override
+  String traceLedgerRecords(int count) {
+    return '$count ledger records';
+  }
+
+  @override
+  String get journeyReplay => 'Play again';
+
+  @override
+  String journeyUpdated(String date) {
+    return 'Last update $date';
+  }
+
+  @override
+  String get journeyLanes => 'Choose a delivery';
+
+  @override
+  String get journeyLaneWaiting => 'Latest sale';
+
+  @override
+  String get journeyStopStartProduct => 'Listed';
+
+  @override
+  String get journeyStopStartOrder => 'Ordered';
+
+  @override
+  String get journeyStopPaidProduct => 'Sold';
+
+  @override
+  String get journeyStopPaidOrder => 'Paid';
+
+  @override
+  String get journeyStopPickedUp => 'Picked up';
+
+  @override
+  String get journeyStopInTransit => 'On the way';
+
+  @override
+  String get journeyStopDelivered => 'Delivered';
+
+  @override
+  String get journeyStateDone => 'Done';
+
+  @override
+  String get journeyStateCurrent => 'Next step';
+
+  @override
+  String get journeyStateUpcoming => 'Not reached yet';
+
+  @override
+  String get journeyStateProblem => 'On hold';
+
+  @override
+  String get journeyStateSkipped => 'Did not happen';
+
+  @override
+  String get journeyListed => 'At the farm, ready for a buyer';
+
+  @override
+  String get journeyListedDesc =>
+      'This produce is listed and hasn\'t been sold yet. Its delivery will appear here once someone buys it.';
+
+  @override
+  String get journeySoldOut => 'Sold out';
+
+  @override
+  String get journeySoldOutDesc =>
+      'The farmer has no stock left in this listing. No delivery has been recorded for it.';
+
+  @override
+  String get journeyUnlisted => 'No longer for sale';
+
+  @override
+  String get journeyUnlistedDesc =>
+      'The farmer took this listing down before a delivery was recorded.';
+
+  @override
+  String get journeyUnpaid => 'Waiting for payment';
+
+  @override
+  String get journeyUnpaidDesc =>
+      'The order is placed. The journey starts once payment is confirmed.';
+
+  @override
+  String get journeyPaymentFailed => 'Payment did not go through';
+
+  @override
+  String get journeyPaymentFailedDesc =>
+      'The order is still open, but nothing leaves the farm until payment succeeds.';
+
+  @override
+  String get journeyCancelled => 'Order cancelled';
+
+  @override
+  String get journeyCancelledDesc =>
+      'This order was cancelled, so nothing was sent.';
+
+  @override
+  String get journeyAwaitingTransporter => 'Paid, waiting for a transporter';
+
+  @override
+  String get journeyAwaitingTransporterDesc =>
+      'The produce is still at the farm. The delivery is open for a nearby transporter to accept.';
+
+  @override
+  String get journeyAssigned => 'A transporter is heading to the farm';
+
+  @override
+  String get journeyAssignedDesc =>
+      'The delivery has been accepted. Next, the produce is collected from the farm.';
+
+  @override
+  String get journeyReassigned => 'A new transporter is heading to the farm';
+
+  @override
+  String get journeyReassignedDesc =>
+      'The delivery was handed to another transporter before pickup. The produce is still at the farm.';
+
+  @override
+  String get journeyPickedUp => 'Picked up from the farm';
+
+  @override
+  String get journeyPickedUpDesc =>
+      'The transporter has the produce and will set off for the buyer.';
+
+  @override
+  String get journeyInTransit => 'On the way to the buyer';
+
+  @override
+  String get journeyInTransitDesc =>
+      'The produce has left the farm and is on the road.';
+
+  @override
+  String get journeyResumed => 'Back on the way';
+
+  @override
+  String get journeyResumedDesc =>
+      'A delivery problem was sorted out and the transporter is carrying on.';
+
+  @override
+  String get journeyDelivered => 'Delivered to the buyer';
+
+  @override
+  String get journeyDeliveredDesc =>
+      'The journey from the farm to the buyer is complete.';
+
+  @override
+  String get journeyProblem => 'Delivery on hold';
+
+  @override
+  String get journeyProblemDesc =>
+      'The transporter reported a problem. The Farm2Fork team has to resolve it before the delivery can continue.';
+
+  @override
+  String get journeyReturned => 'Returned to the farm';
+
+  @override
+  String get journeyReturnedDesc =>
+      'The delivery could not be completed, so the produce went back to the farmer.';
+
+  @override
+  String get journeyRefunded => 'Cancelled and refunded';
+
+  @override
+  String get journeyRefundedDesc =>
+      'This order did not reach the buyer. The payment has been refunded.';
+
+  @override
+  String get journeyDetailsMissing =>
+      'Some delivery details couldn\'t be loaded, so this may be behind. Open the order again to check.';
+
+  @override
+  String get traceOriginUnverified => 'Origin could not be verified on ledger';
+
+  @override
+  String get traceOriginUnverifiedDesc =>
+      'The ledger doesn\'t hold a matching record for this listing. Treat its origin as unverified.';
 }

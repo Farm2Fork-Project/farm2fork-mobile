@@ -43,18 +43,9 @@ class OrderTrace {
     final summary = Map<String, dynamic>.from(json['summary'] as Map);
     final farmer = json['farmer'] as Map?;
     final events = <TraceEvent>[];
-    const types = {
-      'listed': TraceEventType.listed,
-      'payment_confirmed': TraceEventType.paymentConfirmed,
-      'shipment_assigned': TraceEventType.shipmentAssigned,
-      'shipment_picked_up': TraceEventType.shipmentPickedUp,
-      'shipment_in_transit': TraceEventType.shipmentInTransit,
-      'shipment_delivered': TraceEventType.shipmentDelivered,
-      'shipment_failed': TraceEventType.shipmentFailed,
-    };
     for (final raw in json['events'] as List) {
       final event = Map<String, dynamic>.from(raw as Map);
-      final type = types[event['type']];
+      final type = TraceEventType.fromWire(event['type']);
       if (type == null) continue;
       final ledger = Map<String, dynamic>.from(event['ledger'] as Map);
       events.add(

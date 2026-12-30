@@ -10,6 +10,36 @@ enum TraceEventType {
   shipmentInTransit,
   shipmentDelivered,
   shipmentFailed,
+
+  /// The transporter reported a problem; the delivery is on hold.
+  shipmentIssueReported,
+
+  /// Another transporter took over before pickup.
+  shipmentReassigned,
+
+  /// The problem was resolved and the same transporter carries on.
+  shipmentResumed,
+
+  /// The problem was resolved by sending the produce back to the farm.
+  shipmentReturned;
+
+  /// Null for event types this client doesn't know yet, which are skipped.
+  static TraceEventType? fromWire(Object? value) => switch (value) {
+    'listed' => listed,
+    'payment_confirmed' => paymentConfirmed,
+    'shipment_assigned' => shipmentAssigned,
+    'shipment_picked_up' => shipmentPickedUp,
+    'shipment_in_transit' => shipmentInTransit,
+    'shipment_delivered' => shipmentDelivered,
+    'shipment_failed' => shipmentFailed,
+    'shipment_issue_reported' => shipmentIssueReported,
+    'shipment_reassigned' => shipmentReassigned,
+    'shipment_resumed' => shipmentResumed,
+    'shipment_returned' => shipmentReturned,
+    _ => null,
+  };
+
+  bool get isDelivery => this != listed && this != paymentConfirmed;
 }
 
 /// `pending` = durably queued for the ledger but not yet committed; only
@@ -17,7 +47,7 @@ enum TraceEventType {
 enum TraceLedgerStatus { pending, confirmed, failed }
 
 /// Whether the product's origin (its `listed` event) is proven on-chain.
-enum TraceOrigin { verified, pending, missing }
+enum TraceOrigin { verified, pending, missing, unverified }
 
 class TraceLedger {
   const TraceLedger({
@@ -32,7 +62,12 @@ class TraceLedger {
   final String? txHash;
   final int? blockNumber;
   final DateTime? confirmedAt;
+
+  /// Result of re-reading this record from the ledger: `verified`, `mismatch`
+  /// or `not_found`. Absent when it was not re-read.
   final String? onChain;
+
+  bool get contradicted => onChain == 'mismatch' || onChain == 'not_found';
 }
 
 class TraceEvent {
@@ -115,8 +150,10 @@ class ProductTrace {
 
   TraceOrigin get origin {
     if (originVerified) return TraceOrigin.verified;
-    return events.any((e) => e.type == TraceEventType.listed)
-        ? TraceOrigin.pending
-        : TraceOrigin.missing;
+    final listed = events.where((e) => e.type == TraceEventType.listed);
+    if (listed.isEmpty) return TraceOrigin.missing;
+    return listed.first.ledger.contradicted
+        ? TraceOrigin.unverified
+        : TraceOrigin.pending;
   }
 }

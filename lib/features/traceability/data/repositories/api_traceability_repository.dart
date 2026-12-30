@@ -65,16 +65,7 @@ class ApiTraceabilityRepository implements TraceabilityRepository {
 
   static TraceEvent? _event(Object? value) {
     final dto = _map(value);
-    final type = switch (dto['type']) {
-      'listed' => TraceEventType.listed,
-      'payment_confirmed' => TraceEventType.paymentConfirmed,
-      'shipment_assigned' => TraceEventType.shipmentAssigned,
-      'shipment_picked_up' => TraceEventType.shipmentPickedUp,
-      'shipment_in_transit' => TraceEventType.shipmentInTransit,
-      'shipment_delivered' => TraceEventType.shipmentDelivered,
-      'shipment_failed' => TraceEventType.shipmentFailed,
-      _ => null,
-    };
+    final type = TraceEventType.fromWire(dto['type']);
     if (type == null) return null;
     final ledger = _map(dto['ledger']);
     final confirmedAt = ledger['confirmedAt'];
@@ -93,6 +84,7 @@ class ApiTraceabilityRepository implements TraceabilityRepository {
         txHash: ledger['txHash'] as String?,
         blockNumber: (ledger['blockNumber'] as num?)?.toInt(),
         confirmedAt: confirmedAt == null ? null : _date(confirmedAt),
+        onChain: ledger['onChain'] as String?,
       ),
     );
   }
