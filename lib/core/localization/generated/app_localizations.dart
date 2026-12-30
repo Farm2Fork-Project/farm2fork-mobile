@@ -5317,6 +5317,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listing grade set to {grade}.'**
   String aiGuideChosen(String grade);
+
+  /// No description provided for @traceEventShipmentIssueReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery problem reported'**
+  String get traceEventShipmentIssueReported;
+
+  /// No description provided for @traceEventShipmentReassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'New transporter assigned'**
+  String get traceEventShipmentReassigned;
+
+  /// No description provided for @traceEventShipmentResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery resumed'**
+  String get traceEventShipmentResumed;
+
+  /// No description provided for @traceEventShipmentReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to the farm'**
+  String get traceEventShipmentReturned;
+
+  /// No description provided for @traceRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm2Fork team'**
+  String get traceRoleAdmin;
+
+  /// No description provided for @traceLedgerRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ledger records'**
+  String traceLedgerRecords(int count);
+
+  /// No description provided for @journeyReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get journeyReplay;
+
+  /// No description provided for @journeyUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update {date}'**
+  String journeyUpdated(String date);
+
+  /// No description provided for @journeyLanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a delivery'**
+  String get journeyLanes;
+
+  /// No description provided for @journeyLaneWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest sale'**
+  String get journeyLaneWaiting;
+
+  /// No description provided for @journeyStopStartProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed'**
+  String get journeyStopStartProduct;
+
+  /// No description provided for @journeyStopStartOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered'**
+  String get journeyStopStartOrder;
+
+  /// No description provided for @journeyStopPaidProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get journeyStopPaidProduct;
+
+  /// No description provided for @journeyStopPaidOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get journeyStopPaidOrder;
+
+  /// No description provided for @journeyStopPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get journeyStopPickedUp;
+
+  /// No description provided for @journeyStopInTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get journeyStopInTransit;
+
+  /// No description provided for @journeyStopDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get journeyStopDelivered;
+
+  /// No description provided for @journeyStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get journeyStateDone;
+
+  /// No description provided for @journeyStateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get journeyStateCurrent;
+
+  /// No description provided for @journeyStateUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reached yet'**
+  String get journeyStateUpcoming;
+
+  /// No description provided for @journeyStateProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get journeyStateProblem;
+
+  /// No description provided for @journeyStateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not happen'**
+  String get journeyStateSkipped;
+
+  /// No description provided for @journeyListed.
+  ///
+  /// In en, this message translates to:
+  /// **'At the farm, ready for a buyer'**
+  String get journeyListed;
+
+  /// No description provided for @journeyListedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This produce is listed and hasn\'t been sold yet. Its delivery will appear here once someone buys it.'**
+  String get journeyListedDesc;
+
+  /// No description provided for @journeySoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get journeySoldOut;
+
+  /// No description provided for @journeySoldOutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The farmer has no stock left in this listing. No delivery has been recorded for it.'**
+  String get journeySoldOutDesc;
+
+  /// No description provided for @journeyUnlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer for sale'**
+  String get journeyUnlisted;
+
+  /// No description provided for @journeyUnlistedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The farmer took this listing down before a delivery was recorded.'**
+  String get journeyUnlistedDesc;
+
+  /// No description provided for @journeyUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get journeyUnpaid;
+
+  /// No description provided for @journeyUnpaidDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is placed. The journey starts once payment is confirmed.'**
+  String get journeyUnpaidDesc;
+
+  /// No description provided for @journeyPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment did not go through'**
+  String get journeyPaymentFailed;
+
+  /// No description provided for @journeyPaymentFailedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is still open, but nothing leaves the farm until payment succeeds.'**
+  String get journeyPaymentFailedDesc;
+
+  /// No description provided for @journeyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled'**
+  String get journeyCancelled;
+
+  /// No description provided for @journeyCancelledDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled, so nothing was sent.'**
+  String get journeyCancelledDesc;
+
+  /// No description provided for @journeyAwaitingTransporter.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid, waiting for a transporter'**
+  String get journeyAwaitingTransporter;
+
+  /// No description provided for @journeyAwaitingTransporterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The produce is still at the farm. The delivery is open for a nearby transporter to accept.'**
+  String get journeyAwaitingTransporterDesc;
+
+  /// No description provided for @journeyAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'A transporter is heading to the farm'**
+  String get journeyAssigned;
+
+  /// No description provided for @journeyAssignedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery has been accepted. Next, the produce is collected from the farm.'**
+  String get journeyAssignedDesc;
+
+  /// No description provided for @journeyReassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'A new transporter is heading to the farm'**
+  String get journeyReassigned;
+
+  /// No description provided for @journeyReassignedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery was handed to another transporter before pickup. The produce is still at the farm.'**
+  String get journeyReassignedDesc;
+
+  /// No description provided for @journeyPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up from the farm'**
+  String get journeyPickedUp;
+
+  /// No description provided for @journeyPickedUpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The transporter has the produce and will set off for the buyer.'**
+  String get journeyPickedUpDesc;
+
+  /// No description provided for @journeyInTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way to the buyer'**
+  String get journeyInTransit;
+
+  /// No description provided for @journeyInTransitDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The produce has left the farm and is on the road.'**
+  String get journeyInTransitDesc;
+
+  /// No description provided for @journeyResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on the way'**
+  String get journeyResumed;
+
+  /// No description provided for @journeyResumedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A delivery problem was sorted out and the transporter is carrying on.'**
+  String get journeyResumedDesc;
+
+  /// No description provided for @journeyDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered to the buyer'**
+  String get journeyDelivered;
+
+  /// No description provided for @journeyDeliveredDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The journey from the farm to the buyer is complete.'**
+  String get journeyDeliveredDesc;
+
+  /// No description provided for @journeyProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery on hold'**
+  String get journeyProblem;
+
+  /// No description provided for @journeyProblemDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The transporter reported a problem. The Farm2Fork team has to resolve it before the delivery can continue.'**
+  String get journeyProblemDesc;
+
+  /// No description provided for @journeyReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to the farm'**
+  String get journeyReturned;
+
+  /// No description provided for @journeyReturnedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery could not be completed, so the produce went back to the farmer.'**
+  String get journeyReturnedDesc;
+
+  /// No description provided for @journeyRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled and refunded'**
+  String get journeyRefunded;
+
+  /// No description provided for @journeyRefundedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This order did not reach the buyer. The payment has been refunded.'**
+  String get journeyRefundedDesc;
+
+  /// No description provided for @journeyDetailsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some delivery details couldn\'t be loaded, so this may be behind. Open the order again to check.'**
+  String get journeyDetailsMissing;
+
+  /// No description provided for @traceOriginUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin could not be verified on ledger'**
+  String get traceOriginUnverified;
+
+  /// No description provided for @traceOriginUnverifiedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The ledger doesn\'t hold a matching record for this listing. Treat its origin as unverified.'**
+  String get traceOriginUnverifiedDesc;
 }
 
 class _AppLocalizationsDelegate

@@ -3018,4 +3018,197 @@ class AppLocalizationsUr extends AppLocalizations {
   String aiGuideChosen(String grade) {
     return 'لسٹنگ کا گریڈ $grade مقرر ہو گیا۔';
   }
+
+  @override
+  String get traceEventShipmentIssueReported => 'ڈیلیوری میں مسئلہ رپورٹ ہوا';
+
+  @override
+  String get traceEventShipmentReassigned => 'نیا ٹرانسپورٹر مقرر ہو گیا';
+
+  @override
+  String get traceEventShipmentResumed => 'ڈیلیوری دوبارہ شروع ہو گئی';
+
+  @override
+  String get traceEventShipmentReturned => 'فارم کو واپس کر دیا گیا';
+
+  @override
+  String get traceRoleAdmin => 'فارم ٹو فورک ٹیم';
+
+  @override
+  String traceLedgerRecords(int count) {
+    return 'لیجر کے $count ریکارڈ';
+  }
+
+  @override
+  String get journeyReplay => 'دوبارہ چلائیں';
+
+  @override
+  String journeyUpdated(String date) {
+    return 'آخری اپ ڈیٹ $date';
+  }
+
+  @override
+  String get journeyLanes => 'ڈیلیوری منتخب کریں';
+
+  @override
+  String get journeyLaneWaiting => 'تازہ ترین فروخت';
+
+  @override
+  String get journeyStopStartProduct => 'لسٹ ہوا';
+
+  @override
+  String get journeyStopStartOrder => 'آرڈر دیا';
+
+  @override
+  String get journeyStopPaidProduct => 'فروخت';
+
+  @override
+  String get journeyStopPaidOrder => 'ادائیگی';
+
+  @override
+  String get journeyStopPickedUp => 'اٹھا لیا';
+
+  @override
+  String get journeyStopInTransit => 'راستے میں';
+
+  @override
+  String get journeyStopDelivered => 'پہنچ گیا';
+
+  @override
+  String get journeyStateDone => 'مکمل';
+
+  @override
+  String get journeyStateCurrent => 'اگلا مرحلہ';
+
+  @override
+  String get journeyStateUpcoming => 'ابھی باقی ہے';
+
+  @override
+  String get journeyStateProblem => 'رکا ہوا ہے';
+
+  @override
+  String get journeyStateSkipped => 'نہیں ہوا';
+
+  @override
+  String get journeyListed => 'فارم پر موجود، خریدار کا انتظار';
+
+  @override
+  String get journeyListedDesc =>
+      'یہ پیداوار لسٹ ہے اور ابھی فروخت نہیں ہوئی۔ فروخت ہوتے ہی اس کی ڈیلیوری یہاں نظر آئے گی۔';
+
+  @override
+  String get journeySoldOut => 'فروخت ہو چکا';
+
+  @override
+  String get journeySoldOutDesc =>
+      'اس لسٹنگ میں کسان کے پاس اسٹاک باقی نہیں۔ اس کی کوئی ڈیلیوری درج نہیں ہوئی۔';
+
+  @override
+  String get journeyUnlisted => 'اب فروخت کے لیے نہیں';
+
+  @override
+  String get journeyUnlistedDesc =>
+      'کسان نے ڈیلیوری درج ہونے سے پہلے یہ لسٹنگ ہٹا دی۔';
+
+  @override
+  String get journeyUnpaid => 'ادائیگی کا انتظار';
+
+  @override
+  String get journeyUnpaidDesc =>
+      'آرڈر دے دیا گیا ہے۔ ادائیگی کی تصدیق ہوتے ہی سفر شروع ہوگا۔';
+
+  @override
+  String get journeyPaymentFailed => 'ادائیگی نہیں ہو سکی';
+
+  @override
+  String get journeyPaymentFailedDesc =>
+      'آرڈر ابھی کھلا ہے، لیکن ادائیگی ہونے تک فارم سے کچھ روانہ نہیں ہوگا۔';
+
+  @override
+  String get journeyCancelled => 'آرڈر منسوخ ہو گیا';
+
+  @override
+  String get journeyCancelledDesc =>
+      'یہ آرڈر منسوخ کر دیا گیا، اس لیے کچھ نہیں بھیجا گیا۔';
+
+  @override
+  String get journeyAwaitingTransporter =>
+      'ادائیگی ہو گئی، ٹرانسپورٹر کا انتظار';
+
+  @override
+  String get journeyAwaitingTransporterDesc =>
+      'پیداوار ابھی فارم پر ہے۔ قریبی ٹرانسپورٹر یہ ڈیلیوری قبول کر سکتے ہیں۔';
+
+  @override
+  String get journeyAssigned => 'ٹرانسپورٹر فارم کی طرف جا رہا ہے';
+
+  @override
+  String get journeyAssignedDesc =>
+      'ڈیلیوری قبول ہو گئی ہے۔ اگلا مرحلہ فارم سے پیداوار اٹھانا ہے۔';
+
+  @override
+  String get journeyReassigned => 'نیا ٹرانسپورٹر فارم کی طرف جا رہا ہے';
+
+  @override
+  String get journeyReassignedDesc =>
+      'پیداوار اٹھانے سے پہلے ڈیلیوری دوسرے ٹرانسپورٹر کو دے دی گئی۔ پیداوار ابھی فارم پر ہے۔';
+
+  @override
+  String get journeyPickedUp => 'فارم سے اٹھا لیا گیا';
+
+  @override
+  String get journeyPickedUpDesc =>
+      'پیداوار ٹرانسپورٹر کے پاس ہے اور وہ خریدار کی طرف روانہ ہوگا۔';
+
+  @override
+  String get journeyInTransit => 'خریدار کی طرف روانہ';
+
+  @override
+  String get journeyInTransitDesc =>
+      'پیداوار فارم سے نکل چکی ہے اور راستے میں ہے۔';
+
+  @override
+  String get journeyResumed => 'دوبارہ راستے میں';
+
+  @override
+  String get journeyResumedDesc =>
+      'ڈیلیوری کا مسئلہ حل ہو گیا اور ٹرانسپورٹر سفر جاری رکھے ہوئے ہے۔';
+
+  @override
+  String get journeyDelivered => 'خریدار تک پہنچا دیا گیا';
+
+  @override
+  String get journeyDeliveredDesc => 'فارم سے خریدار تک کا سفر مکمل ہو گیا۔';
+
+  @override
+  String get journeyProblem => 'ڈیلیوری رکی ہوئی ہے';
+
+  @override
+  String get journeyProblemDesc =>
+      'ٹرانسپورٹر نے مسئلہ رپورٹ کیا ہے۔ ڈیلیوری آگے بڑھنے سے پہلے فارم ٹو فورک ٹیم اسے حل کرے گی۔';
+
+  @override
+  String get journeyReturned => 'فارم کو واپس کر دیا گیا';
+
+  @override
+  String get journeyReturnedDesc =>
+      'ڈیلیوری مکمل نہیں ہو سکی، اس لیے پیداوار کسان کو واپس کر دی گئی۔';
+
+  @override
+  String get journeyRefunded => 'منسوخ، رقم واپس';
+
+  @override
+  String get journeyRefundedDesc =>
+      'یہ آرڈر خریدار تک نہیں پہنچا۔ ادائیگی واپس کر دی گئی ہے۔';
+
+  @override
+  String get journeyDetailsMissing =>
+      'ڈیلیوری کی کچھ تفصیلات لوڈ نہیں ہو سکیں، اس لیے یہ حالت پرانی ہو سکتی ہے۔ آرڈر دوبارہ کھولیں۔';
+
+  @override
+  String get traceOriginUnverified => 'ماخذ کی لیجر پر تصدیق نہیں ہو سکی';
+
+  @override
+  String get traceOriginUnverifiedDesc =>
+      'لیجر میں اس لسٹنگ کا مطابقت رکھنے والا ریکارڈ موجود نہیں۔ اس کے ماخذ کو غیر مصدقہ سمجھیں۔';
 }

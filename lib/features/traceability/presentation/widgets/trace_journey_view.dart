@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:farm2fork_mobile/core/localization/generated/app_localizations.dart';
 import 'package:farm2fork_mobile/core/localization/l10n_extension.dart';
 import 'package:farm2fork_mobile/core/theme/app_colors.dart';
@@ -9,25 +8,78 @@ import 'package:farm2fork_mobile/core/utils/bidi_utils.dart';
 import 'package:farm2fork_mobile/core/widgets/app_badge.dart';
 import 'package:farm2fork_mobile/core/widgets/app_card.dart';
 import 'package:farm2fork_mobile/features/marketplace/data/models/product.dart';
+import 'package:farm2fork_mobile/features/traceability/data/models/journey.dart';
 import 'package:farm2fork_mobile/features/traceability/data/models/product_trace.dart';
 import 'package:farm2fork_mobile/features/traceability/data/utils/trace_id_parser.dart';
+import 'journey_card.dart';
 
 /// Renders a product's public provenance: whether its origin is proven on
 /// the ledger, the listing and farm, and every supply-chain event with its
 /// own Hyperledger Fabric state. Pending and failed ledger states are shown
 /// as exactly that - never with the green "verified" treatment.
-class TraceJourneyView extends StatelessWidget {
+class TraceJourneyView extends StatefulWidget {
   const TraceJourneyView({super.key, required this.trace});
 
   final ProductTrace trace;
 
   @override
+  State<TraceJourneyView> createState() => _TraceJourneyViewState();
+}
+
+class _TraceJourneyViewState extends State<TraceJourneyView> {
+  /// The delivery being looked at; null means the latest one.
+  DeliveryLane? _picked;
+
+  @override
+  void didUpdateWidget(TraceJourneyView old) {
+    super.didUpdateWidget(old);
+    if (old.trace.product.id != widget.trace.product.id) _picked = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final trace = widget.trace;
+    final lanes = DeliveryLane.of(trace);
+    final picked = _picked;
+    final selected = picked == null
+        ? lanes.first
+        : lanes.firstWhere(
+            (item) => item.reference == picked.reference,
+            orElse: () => lanes.first,
+          );
+    // With several deliveries, the steps follow the one being looked at.
+    final steps = JourneyStep.of(trace.events)
+        .where(
+          (step) =>
+              lanes.length == 1 ||
+              !step.event.type.isDelivery ||
+              (step.event.reference ?? '') == selected.reference,
+        )
+        .toList(growable: false);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.pagePadding),
       children: [
+        Semantics(
+          header: true,
+          child: Text(trace.product.name, style: AppTextStyles.h2),
+        ),
+        const SizedBox(height: AppSpacing.md),
         _OriginBanner(origin: trace.origin),
+        const SizedBox(height: AppSpacing.md),
+        if (lanes.length > 1) ...[
+          _LanePicker(
+            lanes: lanes,
+            selected: selected,
+            onSelected: (lane) => setState(() => _picked = lane),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        JourneyCard(
+          key: ValueKey((trace.product.id, selected.reference)),
+          journey: selected.journey,
+          kind: JourneyKind.product,
+        ),
         const SizedBox(height: AppSpacing.md),
         _ProductCard(trace: trace),
         const SizedBox(height: AppSpacing.xl),
@@ -58,12 +110,56 @@ class TraceJourneyView extends StatelessWidget {
             ),
           )
         else
-          for (var i = 0; i < trace.events.length; i++)
-            TraceTimelineItem(
-              event: trace.events[i],
-              isLast: i == trace.events.length - 1,
-            ),
+          for (var i = 0; i < steps.length; i++)
+            TraceTimelineItem(step: steps[i], isLast: i == steps.length - 1),
       ],
+    );
+  }
+}
+
+/// One chip per delivery, for listings that were sold more than once.
+class _LanePicker extends StatelessWidget {
+  const _LanePicker({
+    required this.lanes,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<DeliveryLane> lanes;
+  final DeliveryLane selected;
+  final ValueChanged<DeliveryLane> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      container: true,
+      label: l10n.journeyLanes,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: AppSpacing.sm,
+          children: [
+            for (final lane in lanes)
+              ChoiceChip(
+                label: Text(
+                  [
+                    switch (lane.reference) {
+                      final reference? => l10n.traceReferenceDelivery(
+                        isolateLtr(reference),
+                      ),
+                      null => l10n.journeyLaneWaiting,
+                    },
+                    journeyTitle(l10n, lane.journey.phase),
+                  ].join(' · '),
+                ),
+                selected: lane == selected,
+                showCheckmark: false,
+                onSelected: (_) => onSelected(lane),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -100,6 +196,14 @@ class _OriginBanner extends StatelessWidget {
         AppColors.surfaceLight,
         AppColors.surfaceMedium,
         AppColors.textMuted,
+      ),
+      TraceOrigin.unverified => (
+        Icons.gpp_bad_rounded,
+        l10n.traceOriginUnverified,
+        l10n.traceOriginUnverifiedDesc,
+        AppColors.white,
+        AppColors.errorRed,
+        AppColors.errorRed,
       ),
     };
 
@@ -157,8 +261,6 @@ class _ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(product.name, style: AppTextStyles.h2),
-          const SizedBox(height: AppSpacing.xs),
           Text(
             _statusLabel(l10n, product.status),
             style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
@@ -179,7 +281,7 @@ class _ProductCard extends StatelessWidget {
           ),
           _DetailRow(
             label: l10n.traceListedOn,
-            value: _formatDateTime(context, product.listedAt),
+            value: formatTraceDateTime(context, product.listedAt),
           ),
           _DetailRow(
             label: l10n.traceProductId,
@@ -236,21 +338,22 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-enum _Role { farmer, buyer, transporter }
+enum _Role { farmer, buyer, transporter, admin }
 
 class TraceTimelineItem extends StatelessWidget {
   const TraceTimelineItem({
     super.key,
-    required this.event,
+    required this.step,
     required this.isLast,
   });
 
-  final TraceEvent event;
+  final JourneyStep step;
   final bool isLast;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final event = step.event;
     final (icon, title, role) = switch (event.type) {
       TraceEventType.listed => (
         Icons.storefront_rounded,
@@ -287,6 +390,26 @@ class TraceTimelineItem extends StatelessWidget {
         l10n.traceEventShipmentFailed,
         _Role.transporter,
       ),
+      TraceEventType.shipmentIssueReported => (
+        Icons.warning_amber_rounded,
+        l10n.traceEventShipmentIssueReported,
+        _Role.transporter,
+      ),
+      TraceEventType.shipmentReassigned => (
+        Icons.assignment_ind_rounded,
+        l10n.traceEventShipmentReassigned,
+        _Role.admin,
+      ),
+      TraceEventType.shipmentResumed => (
+        Icons.local_shipping_rounded,
+        l10n.traceEventShipmentResumed,
+        _Role.admin,
+      ),
+      TraceEventType.shipmentReturned => (
+        Icons.assignment_return_rounded,
+        l10n.traceEventShipmentReturned,
+        _Role.admin,
+      ),
     };
     final (roleLabel, roleBackground, roleForeground) = switch (role) {
       _Role.farmer => (
@@ -304,9 +427,19 @@ class TraceTimelineItem extends StatelessWidget {
         AppColors.accentYellowSoft,
         AppColors.textDark,
       ),
+      _Role.admin => (
+        l10n.traceRoleAdmin,
+        AppColors.surfaceMedium,
+        AppColors.textDark,
+      ),
     };
-    final failedEvent = event.type == TraceEventType.shipmentFailed;
-    final committed = event.ledger.status == TraceLedgerStatus.confirmed;
+    final failedEvent =
+        event.type == TraceEventType.shipmentFailed ||
+        event.type == TraceEventType.shipmentIssueReported;
+    final committed = step.ledgers.every(
+      (ledger) =>
+          ledger.status == TraceLedgerStatus.confirmed && !ledger.contradicted,
+    );
     final dotColor = failedEvent
         ? AppColors.errorRed
         : committed
@@ -378,7 +511,7 @@ class TraceTimelineItem extends StatelessWidget {
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
-                            _formatDateTime(context, event.occurredAt),
+                            formatTraceDateTime(context, event.occurredAt),
                             style: AppTextStyles.small.copyWith(
                               color: AppColors.textMuted,
                             ),
@@ -418,7 +551,7 @@ class TraceTimelineItem extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.md),
-                    _LedgerProof(ledger: event.ledger),
+                    _LedgerProofs(ledgers: step.ledgers),
                   ],
                 ),
               ),
@@ -426,6 +559,43 @@ class TraceTimelineItem extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Orders with several products have one ledger record per product. They fold
+/// away behind a count, unless one of them needs attention.
+class _LedgerProofs extends StatelessWidget {
+  const _LedgerProofs({required this.ledgers});
+
+  final List<TraceLedger> ledgers;
+
+  @override
+  Widget build(BuildContext context) {
+    if (ledgers.length == 1) return _LedgerProof(ledger: ledgers.single);
+    return ExpansionTile(
+      title: Text(
+        context.l10n.traceLedgerRecords(ledgers.length),
+        style: AppTextStyles.small.copyWith(
+          color: AppColors.primaryGreen,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      initiallyExpanded: ledgers.any(
+        (ledger) =>
+            ledger.contradicted || ledger.status == TraceLedgerStatus.failed,
+      ),
+      dense: true,
+      tilePadding: EdgeInsets.zero,
+      shape: const Border(),
+      collapsedShape: const Border(),
+      children: [
+        for (final ledger in ledgers)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: _LedgerProof(ledger: ledger),
+          ),
+      ],
     );
   }
 }
@@ -445,6 +615,13 @@ class _LedgerProof extends StatelessWidget {
       border,
       foreground,
     ) = switch (ledger.status) {
+      _ when ledger.contradicted => (
+        Icons.gpp_bad_rounded,
+        l10n.orderTraceLedgerMismatch,
+        AppColors.white,
+        AppColors.errorRed,
+        AppColors.errorRed,
+      ),
       TraceLedgerStatus.confirmed => (
         Icons.lock_rounded,
         l10n.traceLedgerConfirmed,
@@ -490,9 +667,7 @@ class _LedgerProof extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  ledger.onChain == 'mismatch' || ledger.onChain == 'not_found'
-                      ? l10n.orderTraceLedgerMismatch
-                      : ledger.onChain == 'unavailable'
+                  ledger.onChain == 'unavailable'
                       ? l10n.orderTraceLedgerUnavailable
                       : label,
                   style: AppTextStyles.small.copyWith(
@@ -521,13 +696,4 @@ class _LedgerProof extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Date plus 12-hour time with a localized AM/PM marker. intl's own Urdu
-/// data renders the marker as a bare "a"/"p", which readers don't recognise.
-String _formatDateTime(BuildContext context, DateTime value) {
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final marker = value.hour < 12 ? context.l10n.timeAm : context.l10n.timePm;
-  return '${DateFormat.yMMMd(locale).format(value)} '
-      '${DateFormat('h:mm', locale).format(value)} $marker';
 }

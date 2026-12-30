@@ -9,8 +9,10 @@ import 'package:farm2fork_mobile/core/theme/app_colors.dart';
 import 'package:farm2fork_mobile/core/theme/app_sizes.dart';
 import 'package:farm2fork_mobile/core/widgets/app_card.dart';
 import 'package:farm2fork_mobile/core/widgets/app_state_placeholder.dart';
+import '../../data/models/journey.dart';
 import '../../data/models/order_trace.dart';
 import '../../data/services/order_trace_service.dart';
+import '../widgets/journey_card.dart';
 import '../widgets/trace_journey_view.dart';
 
 class OrderTraceScreen extends ConsumerStatefulWidget {
@@ -68,6 +70,7 @@ class _OrderTraceScreenState extends ConsumerState<OrderTraceScreen> {
     final orderId = widget.orderId;
     final l10n = context.l10n;
     final trace = ref.watch(orderTraceProvider(orderId));
+    final steps = JourneyStep.of(trace.value?.events ?? const []);
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(title: Text(l10n.orderJourneyTitle)),
@@ -84,6 +87,12 @@ class _OrderTraceScreenState extends ConsumerState<OrderTraceScreen> {
           data: (value) => ListView(
             padding: const EdgeInsets.all(AppSpacing.pagePadding),
             children: [
+              JourneyCard(
+                key: ValueKey(orderId),
+                journey: Journey.fromOrderTrace(value),
+                kind: JourneyKind.order,
+              ),
+              const SizedBox(height: AppSpacing.lg),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,11 +166,8 @@ class _OrderTraceScreenState extends ConsumerState<OrderTraceScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               if (value.events.isEmpty) Text(l10n.traceJourneyEmpty),
-              for (var i = 0; i < value.events.length; i++)
-                TraceTimelineItem(
-                  event: value.events[i],
-                  isLast: i == value.events.length - 1,
-                ),
+              for (final (i, step) in steps.indexed)
+                TraceTimelineItem(step: step, isLast: i == steps.length - 1),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 l10n.orderJourneyPublic,
